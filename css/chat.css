@@ -1,404 +1,278 @@
 /* ========================================
    Kirim Data - Chat Component Styles
-   Animated chat UI with message effects
    ======================================== */
 
-/* --- Chat Container --- */
+#step-chat {
+    max-width: none;
+    height: 100%;
+    padding: 0;
+}
+
 .chat-container {
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    height: 350px;
-    min-height: 350px;
-    max-height: 350px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: rgba(15, 15, 25, 0.95);
-    /* backdrop-filter removed for performance on low-end devices */
-    /* backdrop-filter: blur(10px); */
     position: relative;
-}
-
-/* Standalone chat-box (fallback for legacy or standalone usage) */
-.chat-box {
-    /* Default standalone styles */
-    height: 400px;
-    min-height: 300px;
-    max-height: 500px;
-    padding: 1rem;
-    overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    background: linear-gradient(180deg, rgba(20, 20, 35, 0.5) 0%, rgba(15, 15, 25, 0.8) 100%);
+    height: 100%;
+}
+
+/* --- Kirim file --- */
+.file-drop {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    height: 220px;
+    margin: 28px 28px 0;
+    border: 2px dashed var(--border-strong);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.file-drop .ico {
+    width: 44px;
+    height: 44px;
+    stroke-width: 1.4;
+    color: var(--accent);
+}
+
+.file-drop .btn {
+    width: auto;
+    min-height: 50px;
+    margin: 0;
+    padding: 0 40px;
+    font-size: 17px;
+}
+
+/* Percakapan panjang: kotak file mengecil supaya pesan terlihat */
+.chat-container:has(.msg:nth-child(5)) .file-drop {
+    height: 84px;
+}
+
+.chat-container:has(.msg:nth-child(5)) .file-drop .ico {
+    display: none;
+}
+
+/* --- Pesan --- */
+.chat-box {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 28px;
+    overflow: hidden auto;
+}
+
+.msg {
+    position: relative;
+    align-self: flex-start;
+    max-width: 78%;
+    padding: 13px 18px;
     border: 1px solid var(--border);
     border-radius: 16px;
-    margin-bottom: 1rem;
-}
-
-/* Chat box identifying as chat-messages inside a container */
-.chat-container .chat-box,
-.chat-container .chat-messages {
-    flex: 1;
-    height: auto;
-    min-height: 0;
-    max-height: none;
-    margin-bottom: 0;
-    border: none;
-    background: linear-gradient(180deg, rgba(20, 20, 35, 0.5) 0%, rgba(15, 15, 25, 0.8) 100%);
-    border-radius: 0;
-    /* Reset radius as it acts as inner content */
-}
-
-/* Chat messages inside container (for native.html) */
-.chat-messages {
-    flex: 1;
-    padding: 1rem;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    background: linear-gradient(180deg, rgba(20, 20, 35, 0.5) 0%, rgba(15, 15, 25, 0.8) 100%);
-}
-
-/* --- Messages --- */
-.msg {
-    padding: 10px 16px;
-    border-radius: 16px;
-    max-width: 85%;
-    word-wrap: break-word;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    opacity: 0;
-    animation: flyUp 0.4s ease-out forwards;
+    background: var(--surface);
+    color: var(--text);
+    font: 400 16px/1.5 var(--sans);
+    overflow-wrap: anywhere;
+    animation: fadeIn 0.2s ease-out;
 }
 
 .msg.me {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-    color: white;
     align-self: flex-end;
-    border-bottom-right-radius: 4px;
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
-}
-
-.msg.peer {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid var(--border);
-    color: var(--text);
-    align-self: flex-start;
-    border-bottom-left-radius: 4px;
-    animation-name: flyIn;
+    border-color: var(--ok-bg);
+    background: var(--ok-bg);
+    color: var(--ok-ink);
 }
 
 .msg.system {
-    background: transparent;
-    color: var(--text-secondary);
-    text-align: center;
-    font-size: 0.85rem;
     align-self: center;
-    padding: 8px 16px;
-    border: 1px dashed var(--border);
-    border-radius: 20px;
-    animation-name: fadeInUp;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
 }
 
-/* Message timestamp */
-.msg-time {
-    font-size: 0.7rem;
-    color: rgba(255, 255, 255, 0.5);
-    margin-top: 4px;
-    text-align: right;
+.msg .copy-btn {
+    position: absolute;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    opacity: 0;
 }
 
-/* --- Chat Input --- */
-.chat-input,
-.input-group {
+.msg .copy-btn .ico {
+    width: 18px;
+    height: 18px;
+}
+
+.msg.me .copy-btn {
+    right: 100%;
+}
+
+.msg.peer .copy-btn {
+    left: 100%;
+}
+
+.msg:hover .copy-btn,
+.msg .copy-btn:focus-visible {
+    opacity: 1;
+}
+
+/* File di percakapan: ikon, nama, keadaan */
+.file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+}
+
+.file-name {
+    flex: 1;
+    min-width: 0;
+    font: 700 16px/1.5 var(--display);
+    color: inherit;
+    text-decoration: none;
+}
+
+a.file-name:hover,
+.file-link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.file-link {
+    padding: 10px 0;
+    font: 700 15px/1.5 var(--display);
+    color: var(--ok-ink);
+}
+
+/* Isi keadaan ikut baris .file, pratinjau turun ke baris sendiri */
+.file-state {
+    font: 400 14px var(--mono);
+}
+
+.file-state:has(.file-link) {
+    display: contents;
+}
+
+.img-preview {
+    display: block;
+    flex-basis: 100%;
+    order: 1;
+    max-width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+/* --- Tulis pesan --- */
+.chat-input {
+    flex: none;
     display: flex;
     gap: 10px;
-    padding: 12px;
+    padding: 16px 28px;
+    background: var(--surface);
     border-top: 1px solid var(--border);
-    background: rgba(20, 20, 35, 0.9);
 }
 
-.chat-input input,
-.input-group input {
+.chat-input .field {
     flex: 1;
-    padding: 12px 16px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 0.95rem;
-    text-align: left;
-    font-weight: 400;
-    letter-spacing: 0;
-    margin-bottom: 0;
-    transition: all 0.3s ease;
 }
 
-.chat-input input::placeholder,
-.input-group input::placeholder {
-    color: var(--text-muted);
-}
-
-.chat-input input:focus,
-.input-group input:focus {
-    outline: none;
-    border-color: var(--primary);
-    background: rgba(99, 102, 241, 0.1);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-}
-
-/* Send button in chat */
-.chat-input .btn,
-.input-group .btn,
 .send-btn {
-    min-width: 56px !important;
-    width: 56px !important;
-    height: 48px !important;
-    padding: 0 !important;
-    border-radius: 12px;
-    font-size: 1.3rem;
-    flex-shrink: 0;
-    margin-bottom: 0 !important;
+    width: 48px;
+    height: 48px;
+    background: var(--bg-2);
 }
 
-.btn-video {
-    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-    margin-right: 8px !important;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.btn-video:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
-}
-
-.btn-video:active {
-    transform: scale(0.95);
+.send-btn:hover {
+    background: var(--border);
 }
 
 /* --- Drag Overlay --- */
 .drag-overlay {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(99, 102, 241, 0.1);
-    backdrop-filter: blur(5px);
+    inset: 12px;
     z-index: 100;
     display: flex;
     align-items: center;
     justify-content: center;
+    border: 2px dashed var(--text);
     border-radius: 16px;
-    border: 3px dashed var(--primary);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-
-.drag-overlay.active {
-    opacity: 1;
+    background: rgba(252, 252, 250, 0.94);
 }
 
 .drag-content {
-    font-size: 1.2rem;
-    color: var(--primary-light);
-    font-weight: 600;
-    pointer-events: none;
-    text-align: center;
-    animation: pulse 1s ease-in-out infinite;
-}
-
-.drag-content .emoji {
-    font-size: 2rem;
-    display: block;
-    margin-bottom: 0.5rem;
-}
-
-.chat-container.drag-active::after {
-    content: "📂 Lepaskan file di sini...";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(99, 102, 241, 0.15);
-    backdrop-filter: blur(5px);
-    border: 3px dashed var(--primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 1.1rem;
-    color: var(--primary-light);
-    z-index: 10;
-    pointer-events: none;
-    border-radius: 16px;
-    animation: pulse 1s ease-in-out infinite;
-}
-
-/* --- File Input Label --- */
-label[for="fileInput"],
-.file-label {
-    display: block;
-    text-align: center;
-    color: var(--text-secondary);
-    margin-top: 12px;
-    font-size: 0.9rem;
-    cursor: pointer;
-    padding: 10px;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-}
-
-label[for="fileInput"]:hover,
-.file-label:hover {
-    color: var(--primary-light);
-    background: rgba(99, 102, 241, 0.1);
-}
-
-/* Hidden file inputs */
-input[type="file"] {
-    display: none;
-}
-
-/* --- Progress Bar --- */
-.progress-container {
-    width: 100%;
-    height: 6px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 3px;
-    overflow: hidden;
-    margin-top: 8px;
-}
-
-.progress-bar {
-    height: 100%;
-    background: linear-gradient(90deg, var(--primary), var(--accent));
-    border-radius: 3px;
-    transition: width 0.3s ease;
-    position: relative;
-}
-
-.progress-bar::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(90deg,
-            transparent,
-            rgba(255, 255, 255, 0.3),
-            transparent);
-    animation: shimmer 1.5s infinite;
-}
-
-/* --- File Message --- */
-.file-msg {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    margin-top: 4px;
-}
-
-.file-icon {
-    font-size: 1.5rem;
-}
-
-.file-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.file-name {
-    font-weight: 600;
+    font: 800 18px/1.4 var(--display);
     color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    pointer-events: none;
 }
 
-.file-size {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
+@media (max-width: 640px) {
+    .file-drop {
+        height: 200px;
+        margin: 16px 16px 0;
+    }
+
+    .file-drop .btn {
+        min-height: 48px;
+        padding: 0 32px;
+        font-size: 15px;
+    }
+
+    .chat-box {
+        gap: 14px;
+        padding: 24px 16px;
+    }
+
+    .msg {
+        padding: 11px 16px;
+    }
+
+    .chat-input {
+        gap: 0;
+        padding: 10px 14px calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .chat-input .field {
+        height: 50px;
+        padding-right: 60px;
+        border-radius: 14px;
+        background: var(--bg);
+    }
+
+    .send-btn {
+        width: 44px;
+        height: 44px;
+        margin: 3px 3px 3px -47px;
+    }
 }
 
-.file-download {
-    color: var(--primary-light);
-    text-decoration: none;
-    font-weight: 600;
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: rgba(99, 102, 241, 0.1);
-    transition: all 0.3s ease;
-}
+@media (max-height: 560px) {
+    .file-drop {
+        height: 76px;
+        margin-top: 12px;
+    }
 
-.file-download:hover {
-    background: rgba(99, 102, 241, 0.2);
-}
+    .file-drop .ico {
+        display: none;
+    }
 
-/* --- Image Preview in Chat --- */
-.chat-image {
-    max-width: 100%;
-    max-height: 250px;
-    border-radius: 12px;
-    margin-top: 4px;
-    cursor: pointer;
-    transition: transform 0.3s ease;
-}
-
-.chat-image:hover {
-    transform: scale(1.02);
-}
-
-/* --- Typing Indicator --- */
-.typing-indicator {
-    display: flex;
-    gap: 4px;
-    padding: 12px 16px;
-    align-self: flex-start;
-}
-
-.typing-dot {
-    width: 8px;
-    height: 8px;
-    background: var(--text-secondary);
-    border-radius: 50%;
-    animation: bounce 1s ease-in-out infinite;
-}
-
-.typing-dot:nth-child(2) {
-    animation-delay: 0.1s;
-}
-
-.typing-dot:nth-child(3) {
-    animation-delay: 0.2s;
-}
-
-/* --- Connected Status --- */
-.connected-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    background: rgba(16, 185, 129, 0.1);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-    border-radius: 20px;
-    font-size: 0.85rem;
-    color: var(--success);
-    margin-bottom: 1rem;
-}
-
-.connected-dot {
-    width: 8px;
-    height: 8px;
-    background: var(--success);
-    border-radius: 50%;
-    animation: pulse 1.5s ease-in-out infinite;
+    .chat-box {
+        padding-top: 12px;
+    }
 }

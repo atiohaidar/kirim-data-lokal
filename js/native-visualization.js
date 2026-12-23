@@ -20,7 +20,7 @@ const steps = [
         title: 'WebRTC Murni (Tanpa Server)',
         subtitle: 'Komunikasi Peer-to-Peer (P2P) langsung tanpa perantara server signaling eksternal.',
         details: {
-            title: '🎯 Konsep Teknis',
+            title: 'Konsep Teknis',
             items: [
                 'Menggunakan protokol <b>RTCPeerConnection</b> browser native.',
                 'Menghilangkan kebutuhan <i>Signaling Server</i> (WebSocket) yang biasanya menjembatani koneksi.',
@@ -34,7 +34,7 @@ const steps = [
         title: '1. Inisialisasi & SDP Offer',
         subtitle: 'Host membuat deskripsi sesi jaringan lokalnya (SDP Offer) untuk memulai handshake.',
         details: {
-            title: '🔧 Session Description Protocol (SDP)',
+            title: 'Session Description Protocol (SDP)',
             items: [
                 '<b>SDP</b> adalah format standar untuk mendeskripsikan parameter inisialisasi media streaming.',
                 'Berisi informasi: Codec yang didukung, Alamat IP & Port (ICE Candidates), dan protokol enkripsi (DTLS).',
@@ -53,7 +53,7 @@ localTicket = pc.localDescription; // Berisi tipe 'offer' & SDP`
         title: '2. Transportasi Data Signaling',
         subtitle: 'Memindahkan paket signaling (SDP Offer) dari Host ke Client melalui media eksternal.',
         details: {
-            title: '🚚 Out-of-Band Signaling',
+            title: 'Out-of-Band Signaling',
             items: [
                 'WebRTC membutuhkan saluran signaling, namun tidak mendefinisikan cara pengirimannya.',
                 'Di mode ini, kita menggunakan "Out-of-Band Signaling" manual.',
@@ -67,7 +67,7 @@ localTicket = pc.localDescription; // Berisi tipe 'offer' & SDP`
         title: '3. Memproses Offer & SDP Answer',
         subtitle: 'Client menerima tawaran koneksi dan menghasilkan jawaban (SDP Answer) yang kompatibel.',
         details: {
-            title: '🔧 Remote & Local Description',
+            title: 'Remote & Local Description',
             items: [
                 'Client menyimpan SDP Host sebagai <b>RemoteDescription</b> (Pihak Luar).',
                 'Client menghasilkan <b>SDP Answer</b> yang menyetujui parameter koneksi (misal: setuju pakai codec VP8).',
@@ -86,7 +86,7 @@ await pc.setLocalDescription(answer);
         title: '4. Penyelesaian Handshake',
         subtitle: 'Mengembalikan SDP Answer ke Host untuk memverifikasi dan menyepakati koneksi.',
         details: {
-            title: '🔄 Menutup Loop Signaling',
+            title: 'Menutup Loop Signaling',
             items: [
                 'SDP Answer harus dikembalikan ke Host agar Host tahu siapa yang merespons.',
                 'Host akan menyimpan SDP Answer ini sebagai <b>RemoteDescription</b>.',
@@ -100,7 +100,7 @@ await pc.setLocalDescription(answer);
         title: '5. Data Channel Established',
         subtitle: 'Koneksi P2P SCTP (Stream Control Transmission Protocol) berhasil dibuat.',
         details: {
-            title: '✨ RTCDataChannel',
+            title: 'RTCDataChannel',
             items: [
                 'Koneksi menggunakan protokol <b>SCTP</b> di atas UDP untuk performa & reliabilitas.',
                 'Data ditransfer langsung antar browser tanpa server (Hop-by-Hop).',
@@ -114,7 +114,7 @@ await pc.setLocalDescription(answer);
         title: '6. Video Call (In-Band)',
         subtitle: 'Menambahkan Video ke koneksi yang sudah ada (Renegotiation) lewat Data Channel.',
         details: {
-            title: '✨ WebRTC Renegotiation',
+            title: 'WebRTC Renegotiation',
             items: [
                 'Untuk Video Call, kita tidak membuat koneksi baru.',
                 'Kita "menambahkan track" (pc.addTrack) ke koneksi yang sudah jalan.',
@@ -133,6 +133,11 @@ dc.send(JSON.stringify({
 await pc.setRemoteDescription(offer);`
     }
 ];
+
+// Line icon from the sprite at the top of the page
+function ico(name) {
+    return `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+}
 
 // ========================================
 // INITIALIZATION
@@ -252,8 +257,8 @@ function renderAnimation(stepId) {
 function renderIntro(canvas) {
     canvas.innerHTML = `
         <div style="text-align: center;">
-            <div class="intro-logo" style="font-size: 5rem; animation: floatUp 3s infinite;">📡</div>
-            <div class="intro-title" style="font-size: 2rem; font-weight:bold; margin-top:1rem; color:var(--viz-primary);">WebRTC Murni</div>
+            <div class="intro-logo">${ico('radio')}</div>
+            <div class="intro-title">WebRTC Murni</div>
             <div style="margin-top: 1rem; color: var(--viz-muted);">Tanpa Server, Tanpa Internet</div>
         </div>
     `;
@@ -264,11 +269,11 @@ function renderHostTicket(canvas) {
     canvas.innerHTML = `
         <div style="width:100%; height:100%; position:relative;">
             <div class="device active" style="left:50%; top:50%; transform:translate(-50%, -50%);">
-                <div class="device-screen">📱</div>
+                <div class="device-screen">${ico('phone')}</div>
                 <div class="device-label">Host</div>
             </div>
             <div id="ticket" style="position:absolute; left:50%; top:50%; transform:translate(-50%, -50%) scale(0); opacity:0;">
-                <div style="font-size:2rem;">🎫</div>
+                <div class="mark">${ico('ticket')}</div>
             </div>
         </div>
     `;
@@ -286,7 +291,7 @@ function renderHostTicket(canvas) {
 // 3. EXCHANGE (OFFER OR ANSWER)
 function renderExchange(canvas, type) {
     const isOffer = type === 'offer';
-    const icon = isOffer ? '🎫' : '✅';
+    const icon = ico(isOffer ? 'ticket' : 'check');
 
     // Fixed Positions: Host Left (20%), Guest Right (80%)
     const hostOpacity = isOffer ? '1' : '0.5'; // Host active when sending offer
@@ -296,19 +301,19 @@ function renderExchange(canvas, type) {
         <div style="width:100%; height:100%; position:relative;">
             <!-- Host Device (Left) -->
             <div class="device ${isOffer ? 'active' : ''}" style="left:20%; top:50%; transform:translate(-50%, -50%); opacity: ${hostOpacity};">
-                <div class="device-screen">📱</div>
+                <div class="device-screen">${ico('phone')}</div>
                 <div class="device-label">Host</div>
             </div>
 
             <!-- Guest Device (Right) -->
             <div class="device ${!isOffer ? 'active' : ''}" style="right:20%; top:50%; transform:translate(50%, -50%); opacity: ${guestOpacity};">
-                <div class="device-screen">💻</div>
+                <div class="device-screen">${ico('laptop')}</div>
                 <div class="device-label">Guest</div>
             </div>
 
             <!-- Moving Ticket -->
             <div id="moving-ticket" style="position:absolute; top:30%; transform:translate(-50%, -50%); opacity:0;">
-                <div style="font-size:2rem;">${icon}</div>
+                <div class="mark">${icon}</div>
                 <div style="font-size:0.6rem; color:var(--viz-muted); text-align:center; background:var(--viz-bg); padding:2px; border-radius:4px; margin-top:5px;">Manual</div>
             </div>
         </div>
@@ -352,20 +357,20 @@ function renderGenerateAnswer(canvas) {
     canvas.innerHTML = `
         <div style="width:100%; height:100%; position:relative;">
             <div class="device" style="left:20%; top:50%; transform:translate(-50%, -50%); opacity:0.5;">
-                <div class="device-screen">📱</div>
+                <div class="device-screen">${ico('phone')}</div>
                 <div class="device-label">Host</div>
             </div>
             <div class="device active" style="right:20%; top:50%; transform:translate(50%, -50%);">
-                <div class="device-screen">💻</div>
+                <div class="device-screen">${ico('laptop')}</div>
                 <div class="device-label">Guest</div>
             </div>
 
             <div id="host-info" style="position:absolute; right:20%; top:30%; transform:translate(50%, -50%); opacity:0;">
-                <div style="font-size:1.5rem;">🎫</div>
+                <div class="mark">${ico('ticket')}</div>
             </div>
             
             <div id="new-answer" style="position:absolute; right:20%; top:50%; transform:translate(50%, -50%) scale(0);">
-                <div style="font-size:2.5rem;">✅</div>
+                <div class="mark">${ico('check')}</div>
             </div>
         </div>
     `;
@@ -391,18 +396,18 @@ function renderConnection(canvas) {
     canvas.innerHTML = `
         <div style="width:100%; height:100%; position:relative;">
             <div class="device active" style="left:20%; top:50%; transform:translate(-50%, -50%);">
-                <div class="device-screen">📱</div>
+                <div class="device-screen">${ico('phone')}</div>
                 <div class="device-label">Host</div>
             </div>
             <div class="device active" style="right:20%; top:50%; transform:translate(50%, -50%);">
-                <div class="device-screen">💻</div>
+                <div class="device-screen">${ico('laptop')}</div>
                 <div class="device-label">Guest</div>
             </div>
 
             <!-- Beam -->
-            <div id="beam" style="position:absolute; left:20%; right:20%; top:50%; height:6px; background:linear-gradient(90deg, var(--viz-primary), var(--viz-secondary)); transform:translateY(-50%) scaleX(0); transform-origin:left; opacity:0; box-shadow:0 0 15px var(--viz-primary);"></div>
+            <div id="beam" style="position:absolute; left:20%; right:20%; top:50%; height:6px; background:var(--viz-primary); transform:translateY(-50%) scaleX(0); transform-origin:left; opacity:0;"></div>
             
-            <div id="success-icon" style="position:absolute; left:50%; top:50%; transform:translate(-50%, -50%) scale(0); font-size:3rem;">🤝</div>
+            <div id="success-icon" class="mark" style="position:absolute; left:50%; top:50%; transform:translate(-50%, -50%) scale(0);">${ico('link')}</div>
         </div>
     `;
 

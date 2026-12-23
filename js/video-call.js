@@ -146,7 +146,7 @@ const VideoCall = {
 
         // Notify user
         if (typeof addActivityLog === 'function') {
-            addActivityLog('info', '📴 Panggilan berakhir');
+            addActivityLog('info', 'Panggilan berakhir');
         }
 
         if (this.statsInterval) {
@@ -223,7 +223,7 @@ const VideoCall = {
             if (audioTrack) {
                 this.isMuted = !this.isMuted;
                 audioTrack.enabled = !this.isMuted;
-                this.updateControlUI('btn-toggle-mic', this.isMuted, '🎤', '🔇');
+                this.updateControlUI('btn-toggle-mic', this.isMuted, icon('mic'), icon('mic-off'));
             }
         }
     },
@@ -234,7 +234,7 @@ const VideoCall = {
             if (videoTrack) {
                 this.isCameraOff = !this.isCameraOff;
                 videoTrack.enabled = !this.isCameraOff;
-                this.updateControlUI('btn-toggle-cam', this.isCameraOff, '📹', '🚫');
+                this.updateControlUI('btn-toggle-cam', this.isCameraOff, icon('cam'), icon('cam-off'));
             }
         }
     },
@@ -244,6 +244,7 @@ const VideoCall = {
         if (btn) {
             btn.innerHTML = isOff ? offIcon : onIcon;
             btn.classList.toggle('off', isOff);
+            btn.setAttribute('aria-pressed', !isOff);
         }
     },
 
@@ -290,7 +291,7 @@ const VideoCall = {
         this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
         await this.restartStream();
         if (typeof addActivityLog === 'function') {
-            addActivityLog('info', `📷 Kamera: ${this.currentFacingMode === 'user' ? 'Depan' : 'Belakang'}`);
+            addActivityLog('info', `Kamera: ${this.currentFacingMode === 'user' ? 'Depan' : 'Belakang'}`);
         }
     },
 
@@ -301,7 +302,7 @@ const VideoCall = {
 
         const mode = this.isEcoMode ? 'Eco (Hemat)' : 'HD (Jernih)';
         if (typeof addActivityLog === 'function') {
-            addActivityLog('info', `⚡ Mode Video: ${mode}`);
+            addActivityLog('info', `Mode Video: ${mode}`);
         }
 
         // Update UI button text if needed, or toast

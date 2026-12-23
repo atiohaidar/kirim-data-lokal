@@ -29,21 +29,17 @@ async function sendFileWithProgress(file, connection, sendFn, containerId = 'cha
 
     // Show sender preview
     const url = URL.createObjectURL(file);
-    let displayContent = `📤 <b>${file.name}</b> (${formatBytes(file.size)})`;
+    const progressId = 'send-progress-' + fileId;
+    let preview = '';
 
     if (file.type.startsWith('image/')) {
-        displayContent += `<br><img src="${url}" class="img-preview" alt="Dikirim">`;
+        preview = `<img src="${url}" class="img-preview" alt="">`;
     } else if (file.type.startsWith('video/')) {
-        displayContent += `<br><video src="${url}" controls class="img-preview"></video>`;
-    } else {
-        displayContent += `<br><a href="${url}" target="_blank" style="font-size:0.9rem; text-decoration:underline;">Lihat File</a>`;
+        preview = `<video src="${url}" controls class="img-preview"></video>`;
     }
 
-    log(displayContent, 'me', containerId);
-
-    // Create progress element
-    const progressId = 'send-progress-' + fileId;
-    log(`<span id="${progressId}">⏳ Mengirim: 0%</span>`, 'system', containerId);
+    // Name opens the file; the state (percent, then a check) sits next to it
+    log(`<div class="file">${icon('file')}<a href="${url}" target="_blank" class="file-name">${file.name}</a><span class="file-state" id="${progressId}">0%</span>${preview}</div>`, 'me', containerId);
 
     // Send file metadata first
     sendFn({
@@ -98,12 +94,12 @@ async function sendFileWithProgress(file, connection, sendFn, containerId = 'cha
         // 4. Update Progress (Throttled UI update)
         if (chunkIndex % 5 === 0 || offset >= file.size) {
             const percent = Math.min(100, Math.round((offset / file.size) * 100));
-            if (progressEl) progressEl.textContent = `⏳ Mengirim: ${percent}%`;
+            if (progressEl) progressEl.textContent = `${percent}%`;
         }
     }
 
     // Done
-    if (progressEl) progressEl.textContent = '✅ Terkirim!';
+    if (progressEl) progressEl.innerHTML = icon('check', 'Terkirim');
 
     if (typeof trackFileSent === 'function') {
         trackFileSent(file.name, file.size);
@@ -128,7 +124,7 @@ function handleIncomingFileMeta(meta, containerId = 'chat-box') {
         progressId: progressId
     };
 
-    log(`📥 Menerima: <b>${meta.name}</b> (${formatBytes(meta.size)})<br><span id="${progressId}">⏳ Menerima: 0%</span>`, 'peer', containerId);
+    log(`<div class="file">${icon('file')}<b class="file-name">${meta.name}</b><span class="file-state" id="${progressId}">0%</span></div>`, 'peer', containerId);
 }
 
 /**
@@ -146,7 +142,7 @@ function handleIncomingFileChunk(data, containerId = 'chat-box') {
     // Update progress
     const percent = Math.min(100, Math.round((fileData.receivedBytes / fileData.meta.size) * 100));
     const progressEl = document.getElementById(fileData.progressId);
-    if (progressEl) progressEl.textContent = `⏳ Menerima: ${percent}%`;
+    if (progressEl) progressEl.textContent = `${percent}%`;
 
     // Check if complete
     if (fileData.chunks.filter(c => c).length >= fileData.meta.totalChunks) {
@@ -156,12 +152,12 @@ function handleIncomingFileChunk(data, containerId = 'chat-box') {
 
         // Update progress to show completion with download link
         if (progressEl) {
-            let content = `✅ Selesai! <a href="${url}" download="${fileData.meta.name}" style="color:var(--primary)">Download</a>`;
+            let content = `<a href="${url}" download="${fileData.meta.name}" class="file-link">Unduh</a>`;
 
             if (fileData.meta.fileType && fileData.meta.fileType.startsWith('image/')) {
-                content += `<br><img src="${url}" class="img-preview" alt="Diterima" onclick="window.open('${url}')">`;
+                content += `<img src="${url}" class="img-preview" alt="" onclick="window.open('${url}')">`;
             } else if (fileData.meta.fileType && fileData.meta.fileType.startsWith('video/')) {
-                content += `<br><video src="${url}" controls class="img-preview"></video>`;
+                content += `<video src="${url}" controls class="img-preview"></video>`;
             }
 
             progressEl.innerHTML = content;
@@ -190,13 +186,15 @@ function handleIncomingFileLegacy(data, containerId = 'chat-box') {
 
     const url = URL.createObjectURL(blob);
 
-    let displayContent = `📂 File diterima: <br><a href="${url}" download="${data.name}" style="color:var(--primary)"><b>${data.name}</b></a> (${formatBytes(data.size)})`;
+    let displayContent = `<div class="file">${icon('file')}<b class="file-name">${data.name}</b><a href="${url}" download="${data.name}" class="file-link">Unduh</a>`;
 
     if (data.fileType && data.fileType.startsWith('image/')) {
-        displayContent += `<br><img src="${url}" class="img-preview" alt="Diterima" onclick="window.open('${url}')">`;
+        displayContent += `<img src="${url}" class="img-preview" alt="" onclick="window.open('${url}')">`;
     } else if (data.fileType && data.fileType.startsWith('video/')) {
-        displayContent += `<br><video src="${url}" controls class="img-preview"></video>`;
+        displayContent += `<video src="${url}" controls class="img-preview"></video>`;
     }
+
+    displayContent += '</div>';
 
     log(displayContent, 'peer', containerId);
 }

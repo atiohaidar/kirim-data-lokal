@@ -8,6 +8,24 @@
 // ========================================
 
 /**
+ * Line icon from the sprite at the top of the page
+ * @param {string} name - Icon name without the "i-" prefix
+ * @param {string} label - Spoken label; leave empty for decoration
+ */
+function icon(name, label = '') {
+    const aria = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+    return `<svg class="ico" ${aria}><use href="#i-${name}"></use></svg>`;
+}
+
+function openMenu() {
+    document.getElementById('app-menu').showModal();
+}
+
+function closeMenu() {
+    document.getElementById('app-menu').close();
+}
+
+/**
  * Show a specific step with animation
  * @param {string} id - The ID of the step to show
  * @param {string} direction - Animation direction: 'right' (default) or 'left'
@@ -17,6 +35,9 @@ function showStep(id, direction = 'right') {
     const newStep = document.getElementById(id);
 
     if (!newStep) return;
+
+    // Lets the topbar and the menu show what fits this step
+    document.body.dataset.step = id;
 
     // Get current active step
     const currentActive = document.querySelector('.step.active');
@@ -57,7 +78,7 @@ function showStep(id, direction = 'right') {
  * Reset/reload the application with confirmation
  */
 function resetApp() {
-    if (confirm('Yakin mau keluar?')) {
+    if (confirm('Keluar room? Koneksi putus dan obrolan hilang.')) {
         // Cleanup peer connection if exists
         if (typeof conn !== 'undefined' && conn) {
             try { conn.close(); } catch (e) { }
@@ -115,8 +136,9 @@ function log(msg, type = 'system', containerId = 'chat-box') {
 
         const copyBtn = document.createElement('button');
         copyBtn.className = 'copy-btn';
-        copyBtn.innerHTML = '📋'; // Clipboard icon
-        copyBtn.title = 'Salin pesan';
+        copyBtn.type = 'button';
+        copyBtn.innerHTML = icon('copy');
+        copyBtn.setAttribute('aria-label', 'Salin pesan');
         copyBtn.onclick = (e) => {
             // Stop propagation to avoid triggering file previews if any
             e.stopPropagation();
@@ -161,7 +183,7 @@ function showCopyToast() {
         }, 2000);
     } else {
         // Fallback if element missing
-        alert('Pesan disalin! 📋');
+        showToast('Disalin');
     }
 }
 
@@ -220,7 +242,7 @@ function generateId() {
  * @param {string} text - Text to copy
  * @param {string} successMessage - Message to show on success
  */
-function copyToClipboard(text, successMessage = "Berhasil disalin! 📋") {
+function copyToClipboard(text, successMessage = "Disalin") {
     navigator.clipboard.writeText(text).then(() => {
         // Use toast if available, otherwise fallback to alert
         if (typeof showSuccessToast === 'function') {
@@ -230,7 +252,7 @@ function copyToClipboard(text, successMessage = "Berhasil disalin! 📋") {
         }
     }).catch(err => {
         console.error('Gagal menyalin:', err);
-        showToast('Gagal menyalin teks');
+        showToast('Gagal menyalin. Salin manual.');
     });
 }
 
@@ -250,22 +272,8 @@ function showToast(message) {
     if (existing) existing.remove();
 
     const toast = document.createElement('div');
-    toast.className = 'copy-toast';
+    toast.className = 'copy-toast show';
     toast.textContent = message;
-    toast.style.cssText = `
-        position: fixed;
-        bottom: 30px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-        color: white;
-        padding: 12px 24px;
-        border-radius: 12px;
-        font-weight: 600;
-        box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
-        z-index: 9999;
-        animation: fadeInUp 0.4s ease-out;
-    `;
     document.body.appendChild(toast);
 
     setTimeout(() => {

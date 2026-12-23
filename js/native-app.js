@@ -40,17 +40,10 @@ const infoState = {
  */
 function toggleInfoPanel() {
     const panel = document.getElementById('info-panel');
-    const btn = document.getElementById('info-toggle-btn');
-    if (!panel || !btn) return;
-
-    if (panel.classList.contains('visible')) {
-        panel.classList.remove('visible');
-        btn.classList.remove('active');
-        btn.querySelector('span:first-child').textContent = '📊 Info';
+    if (panel.open) {
+        panel.close();
     } else {
-        panel.classList.add('visible');
-        btn.classList.add('active');
-        btn.querySelector('span:first-child').textContent = '📊 Sembunyikan';
+        panel.showModal();
     }
 }
 
@@ -78,7 +71,7 @@ function updateActivityLogUI() {
     const log = infoState.logs[0]; // Get newest
     const html = `
         <div class="log-entry ${log.type}">
-            <span class="log-time">[${log.time}]</span>
+            <span class="log-time">${log.time}</span>
             <span class="log-message">${log.message}</span>
         </div>
     `;
@@ -101,12 +94,19 @@ function updateStatusUI() {
                 statusHtml = '<span class="status-dot connected"></span> Terhubung';
                 break;
             case 'connecting':
-                statusHtml = '<span class="status-dot connecting"></span> Menghubungkan...';
+                statusHtml = '<span class="status-dot connecting"></span> Menghubungkan';
                 break;
             default:
                 statusHtml = '<span class="status-dot disconnected"></span> Terputus';
         }
         statusEl.innerHTML = statusHtml;
+
+        // Same state in the topbar
+        const topStatus = document.getElementById('top-status');
+        if (topStatus) {
+            topStatus.className = `conn ${infoState.status} in-chat`;
+            topStatus.textContent = statusEl.textContent.trim();
+        }
     }
 
     if (roleEl) {
@@ -133,27 +133,27 @@ function updateStatsUI() {
 
 function trackMsgSent(msg) {
     infoState.stats.msgSent++;
-    addActivityLog('info', '📤 Pesan terkirim');
+    addActivityLog('info', 'Pesan terkirim');
     updateStatsUI();
 }
 
 function trackMsgRecv(msg) {
     infoState.stats.msgRecv++;
-    addActivityLog('info', '📥 Pesan diterima');
+    addActivityLog('info', 'Pesan diterima');
     updateStatsUI();
 }
 
 function trackFileSent(fileName, fileSize) {
     infoState.stats.filesSent++;
     infoState.stats.bytesSent += fileSize;
-    addActivityLog('success', `📤 File terkirim: ${fileName}`);
+    addActivityLog('success', `File terkirim: ${fileName}`);
     updateStatsUI();
 }
 
 function trackFileRecv(fileName, fileSize) {
     infoState.stats.filesRecv++;
     infoState.stats.bytesRecv += fileSize;
-    addActivityLog('success', `📥 File diterima: ${fileName}`);
+    addActivityLog('success', `File diterima: ${fileName}`);
     updateStatsUI();
 }
 
@@ -166,7 +166,7 @@ function startHost() {
     infoState.role = 'Host';
     infoState.status = 'connecting';
     updateStatusUI();
-    addActivityLog('info', 'Menyiapkan Host...');
+    addActivityLog('info', 'Menyiapkan host');
 
     // Core Logic
     initHostConnection();
@@ -176,7 +176,7 @@ function startJoiner() {
     infoState.role = 'Guest';
     infoState.status = 'connecting';
     updateStatusUI();
-    addActivityLog('info', 'Menyiapkan Guest...');
+    addActivityLog('info', 'Menyiapkan guest');
 
     // Core Logic
     pc = new RTCPeerConnection(config);
@@ -209,14 +209,14 @@ function setupDataChannel(channel) {
             infoState.status = 'connected';
             infoState.joinTime = new Date();
             updateStatusUI();
-            addActivityLog('success', '✅ Koneksi P2P Terbuka!');
+            addActivityLog('success', 'Terhubung');
         }
     };
 
     dc.onclose = () => {
         infoState.status = 'disconnected';
         updateStatusUI();
-        addActivityLog('error', '❌ Koneksi terputus');
+        addActivityLog('error', 'Koneksi terputus');
     };
 
     dc.onmessage = handleDataChannelMessage;
@@ -246,7 +246,7 @@ function handleDataChannelMessage(e) {
                 // Legacy meta
                 incomingFiles[msg.data.id] = { meta: msg.data, buffer: [], received: 0 };
                 incomingFiles.currentId = msg.data.id;
-                logNative(`⬇️ Menerima: ${msg.data.name}...`, 'system');
+                logNative(`Menerima ${msg.data.name}`, 'system');
 
             } else if (msg.type === 'file-meta') {
                 // New chunked meta
@@ -325,7 +325,7 @@ async function initHostConnection() {
 // ========================================
 
 function downloadTicket(type) {
-    if (!localTicket) return alert("Tiket belum siap!");
+    if (!localTicket) return alert("Undangan belum siap. Tunggu sebentar.");
     const blob = new Blob([JSON.stringify(localTicket)], { type: "application/json" });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
@@ -364,7 +364,7 @@ async function processTicket(ticket, type) {
             await pc.setRemoteDescription(ticket);
         }
     } catch (err) {
-        alert("Kode/File Tiket Rusak atau Salah!");
+        alert("Kode atau file salah. Minta teman mengirim ulang.");
         console.error(err);
     }
 }
@@ -379,7 +379,7 @@ async function handleFileUpload(input, type) {
 
 async function handleManualText(type, inputId) {
     const raw = document.getElementById(inputId).value.trim();
-    if (!raw) return alert("Tempel kode dulu!");
+    if (!raw) return alert("Tempel kode dulu.");
     try {
         // Try parsing JSON directly (new format)
         const ticket = JSON.parse(raw);
@@ -391,7 +391,7 @@ async function handleManualText(type, inputId) {
             const ticket = JSON.parse(decoded);
             await processTicket(ticket, type);
         } catch (e2) {
-            alert("Kode tidak valid! Pastikan menyalin semua teks JSON.");
+            alert("Kode tidak valid. Salin seluruh teksnya.");
         }
     }
 }
@@ -405,9 +405,9 @@ function copyToClipboard(id) {
     el.select();
     el.setSelectionRange(0, 99999);
     navigator.clipboard.writeText(el.value).then(() => {
-        alert("Berhasil disalin! Kirimkan ke teman.");
+        showToast('Disalin');
     }).catch(err => {
-        alert("Gagal menyalin otomatis, silakan salin manual.");
+        alert("Gagal menyalin. Salin manual.");
     });
 }
 
@@ -438,7 +438,7 @@ function logNative(txt, type) {
 
 
 function processFileToSend(file) {
-    if (!dc || dc.readyState !== 'open') return alert("Koneksi belum siap!");
+    if (!dc || dc.readyState !== 'open') return alert("Belum terhubung. Tunggu sebentar.");
 
     // Use new chunked transfer with progress
     sendFileWithProgress(file, dc, (data) => {

@@ -20,7 +20,7 @@ const steps = [
         title: 'Kirim Data',
         subtitle: 'Transfer file langsung antar perangkat dalam jaringan yang sama, tanpa upload ke server.',
         details: {
-            title: '🎯 Apa yang dilakukan aplikasi ini?',
+            title: 'Apa yang dilakukan aplikasi ini?',
             items: [
                 'Menghubungkan dua perangkat secara langsung (peer-to-peer)',
                 'File dikirim langsung dari pengirim ke penerima',
@@ -34,7 +34,7 @@ const steps = [
         title: 'Membuat Room',
         subtitle: 'Host membuat room dengan ID unik. PeerJS server hanya menyimpan ID untuk koordinasi awal, bukan file.',
         details: {
-            title: '🔧 Apa yang terjadi di kode?',
+            title: 'Apa yang terjadi di kode?',
             items: [
                 'Aplikasi menghasilkan ID 6 karakter acak (generateId())',
                 'Membuat koneksi ke PeerJS cloud server untuk registrasi ID',
@@ -55,7 +55,7 @@ peer.on('open', (id) => {
         title: 'Bergabung ke Room',
         subtitle: 'Guest memasukkan kode room atau scan QR. Aplikasi mencari peer dengan ID tersebut di server.',
         details: {
-            title: '🔧 Apa yang terjadi di kode?',
+            title: 'Apa yang terjadi di kode?',
             items: [
                 'Guest input kode atau scan QR untuk dapat ID room',
                 'Membuat peer baru dan request koneksi ke ID target',
@@ -76,7 +76,7 @@ peer.on('open', () => {
         title: 'Koneksi Langsung (P2P)',
         subtitle: 'Setelah koordinasi via server, koneksi langsung terbentuk. Server tidak lagi dibutuhkan untuk transfer.',
         details: {
-            title: '🔧 Apa yang terjadi?',
+            title: 'Apa yang terjadi?',
             items: [
                 'WebRTC melakukan "handshake" untuk buat koneksi langsung',
                 'Pertukaran informasi jaringan (ICE candidates) via server',
@@ -95,7 +95,7 @@ function setupConnection() {
         title: 'Transfer File',
         subtitle: 'File dipecah menjadi potongan 64KB, dikirim satu per satu, lalu dirakit ulang di penerima.',
         details: {
-            title: '🔧 Apa yang terjadi di kode?',
+            title: 'Apa yang terjadi di kode?',
             items: [
                 'File dibaca sebagai ArrayBuffer',
                 'Dipecah menjadi chunks 64KB (CHUNK_SIZE = 64 * 1024)',
@@ -119,7 +119,7 @@ sendFn({
         title: 'Video Call (Media Stream)',
         subtitle: 'Media (Kamera/Mic) dikirim via jalur WebRTC terpisah yang dinegosiasikan oleh PeerJS.',
         details: {
-            title: '🔧 PeerJS MediaConnection',
+            title: 'PeerJS MediaConnection',
             items: [
                 'PeerJS membuat koneksi media terpisah (MediaConnection)',
                 'Stream Audio/Video ditransmisikan secara real-time via UDP',
@@ -135,6 +135,11 @@ call.on('stream', (remoteStream) => {
 });`
     }
 ];
+
+// Line icon from the sprite at the top of the page
+function ico(name) {
+    return `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+}
 
 // ========================================
 // INITIALIZATION
@@ -173,7 +178,7 @@ function toggleTheme() {
 function updateThemeIcon(isLightMode) {
     const btn = document.getElementById('btn-theme');
     if (btn) {
-        btn.textContent = isLightMode ? '☀️' : '🌙';
+        btn.textContent = isLightMode ? 'Terang' : 'Gelap';
         btn.title = isLightMode ? 'Mode Gelap' : 'Mode Terang';
     }
 }
@@ -317,7 +322,7 @@ function scheduleAnimation(fn, delay) {
 function renderIntroAnimation(canvas) {
     canvas.innerHTML = `
         <div style="text-align: center;">
-            <div class="intro-logo">🚀</div>
+            <div class="intro-logo">${ico('upload')}</div>
             <div class="intro-title">Kirim Data</div>
             <div style="margin-top: 1rem; color: var(--viz-muted);">
                 Transfer file peer-to-peer
@@ -331,13 +336,13 @@ function renderCreateRoomAnimation(canvas) {
         <div style="width: 100%; height: 100%; position: relative;">
             <!-- Device A (Host) -->
             <div class="device active" id="device-a" style="left: 20%; top: 50%; transform: translate(-50%, -50%);">
-                <div class="device-screen">📱</div>
+                <div class="device-screen">${ico('phone')}</div>
                 <div class="device-label">Host</div>
             </div>
             
             <!-- Server -->
             <div class="server" id="server" style="left: 50%; top: 20%; transform: translate(-50%, -50%); opacity: 0;">
-                <div class="server-icon">☁️</div>
+                <div class="server-icon">${ico('cloud')}</div>
                 <div class="server-label">PeerJS Server</div>
             </div>
             
@@ -386,19 +391,19 @@ function renderJoinRoomAnimation(canvas) {
         <div style="width: 100%; height: 100%; position: relative;">
             <!-- Device A (Host) -->
             <div class="device" style="left: 20%; top: 50%; transform: translate(-50%, -50%);">
-                <div class="device-screen">📱</div>
+                <div class="device-screen">${ico('phone')}</div>
                 <div class="device-label">Host</div>
             </div>
             
             <!-- Device B (Guest) -->
             <div class="device" id="device-b" style="right: 20%; top: 50%; transform: translate(50%, -50%); opacity: 0;">
-                <div class="device-screen">💻</div>
+                <div class="device-screen">${ico('laptop')}</div>
                 <div class="device-label">Guest</div>
             </div>
             
             <!-- Server -->
             <div class="server" style="left: 50%; top: 20%; transform: translate(-50%, -50%);">
-                <div class="server-icon">☁️</div>
+                <div class="server-icon">${ico('cloud')}</div>
                 <div class="server-label">PeerJS Server</div>
             </div>
             
@@ -438,28 +443,28 @@ function renderHandshakeAnimation(canvas) {
         <div style="width: 100%; height: 100%; position: relative;">
             <!-- Device A (Host) -->
             <div class="device active" style="left: 15%; top: 50%; transform: translate(-50%, -50%);">
-                <div class="device-screen">📱</div>
+                <div class="device-screen">${ico('phone')}</div>
                 <div class="device-label">Host</div>
             </div>
             
             <!-- Device B (Guest) -->
             <div class="device active" style="right: 15%; top: 50%; transform: translate(50%, -50%);">
-                <div class="device-screen">💻</div>
+                <div class="device-screen">${ico('laptop')}</div>
                 <div class="device-label">Guest</div>
             </div>
             
             <!-- Server (fading) -->
             <div class="server" id="server-fade" style="left: 50%; top: 20%; transform: translate(-50%, -50%);">
-                <div class="server-icon">☁️</div>
+                <div class="server-icon">${ico('cloud')}</div>
                 <div class="server-label">PeerJS Server</div>
             </div>
             
             <!-- P2P Tunnel -->
             <div id="p2p-tunnel" style="position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); opacity: 0;">
                 <div style="display: flex; align-items: center; gap: 1rem;">
-                    <div style="width: 80px; height: 4px; background: linear-gradient(90deg, var(--viz-primary), var(--viz-accent)); border-radius: 2px; box-shadow: 0 0 10px var(--viz-primary);"></div>
+                    <div style="width: 80px; height: 4px; background: var(--viz-primary); border-radius: 2px;"></div>
                     <span style="color: var(--viz-primary); font-weight: bold;">P2P</span>
-                    <div style="width: 80px; height: 4px; background: linear-gradient(90deg, var(--viz-accent), var(--viz-primary)); border-radius: 2px; box-shadow: 0 0 10px var(--viz-primary);"></div>
+                    <div style="width: 80px; height: 4px; background: var(--viz-primary); border-radius: 2px;"></div>
                 </div>
             </div>
             
@@ -477,11 +482,11 @@ function renderHandshakeAnimation(canvas) {
     const statusText = document.getElementById('status-text');
 
     scheduleAnimation(() => {
-        statusText.textContent = 'Pertukaran ICE candidates...';
+        statusText.textContent = 'Pertukaran ICE candidates';
     }, 500);
 
     scheduleAnimation(() => {
-        statusText.textContent = 'Membuat koneksi langsung...';
+        statusText.textContent = 'Membuat koneksi langsung';
         document.getElementById('p2p-tunnel').style.opacity = '1';
     }, 1500);
 
@@ -489,7 +494,7 @@ function renderHandshakeAnimation(canvas) {
         document.getElementById('server-fade').style.opacity = '0.3';
         document.getElementById('line1').style.opacity = '0.3';
         document.getElementById('line2').style.opacity = '0.3';
-        statusText.innerHTML = '<span style="color: var(--viz-primary);">✓ Koneksi P2P aktif!</span>';
+        statusText.innerHTML = '<span style="color: var(--viz-primary);">Koneksi P2P aktif</span>';
     }, 2500);
 }
 
@@ -499,11 +504,11 @@ function renderFileTransferAnimation(canvas) {
             <!-- Device A with file -->
             <div style="position: absolute; left: 15%; top: 50%; transform: translate(-50%, -50%); text-align: center;">
                 <div class="device active">
-                    <div class="device-screen">📱</div>
+                    <div class="device-screen">${ico('phone')}</div>
                     <div class="device-label">Pengirim</div>
                 </div>
                 <div id="file-source" style="margin-top: 1rem;">
-                    <div class="file-icon">📄</div>
+                    <div class="file-icon">${ico('file')}</div>
                     <div style="font-size: 0.8rem; color: var(--viz-muted); margin-top: 0.25rem;">foto.jpg</div>
                     <div style="font-size: 0.7rem; color: var(--viz-accent);">256 KB</div>
                 </div>
@@ -512,11 +517,11 @@ function renderFileTransferAnimation(canvas) {
             <!-- Device B -->
             <div style="position: absolute; right: 15%; top: 50%; transform: translate(50%, -50%); text-align: center;">
                 <div class="device">
-                    <div class="device-screen">💻</div>
+                    <div class="device-screen">${ico('laptop')}</div>
                     <div class="device-label">Penerima</div>
                 </div>
                 <div id="file-target" style="margin-top: 1rem; opacity: 0.3;">
-                    <div class="file-icon" style="opacity: 0.5;">📄</div>
+                    <div class="file-icon" style="opacity: 0.5;">${ico('file')}</div>
                     <div style="font-size: 0.8rem; color: var(--viz-muted); margin-top: 0.25rem;">foto.jpg</div>
                     <div id="recv-progress" style="font-size: 0.7rem; color: var(--viz-muted);">0%</div>
                 </div>
@@ -532,7 +537,7 @@ function renderFileTransferAnimation(canvas) {
             <div id="packets-container" style="position: absolute; width: 100%; height: 20px; top: 55%;"></div>
             
             <!-- P2P line -->
-            <div style="position: absolute; left: 25%; right: 25%; top: 55%; height: 4px; background: linear-gradient(90deg, var(--viz-primary), var(--viz-accent)); border-radius: 2px; opacity: 0.5;"></div>
+            <div style="position: absolute; left: 25%; right: 25%; top: 55%; height: 4px; background: var(--viz-primary); border-radius: 2px; opacity: 0.5;"></div>
         </div>
     `;
 
@@ -564,7 +569,7 @@ function renderFileTransferAnimation(canvas) {
                 if (progress === 100) {
                     scheduleAnimation(() => {
                         fileTarget.style.opacity = '1';
-                        recvProgress.textContent = '✓ Selesai!';
+                        recvProgress.textContent = 'Selesai';
                         recvProgress.style.color = 'var(--viz-primary)';
                     }, 500);
                 }
@@ -617,7 +622,7 @@ function renderVideoCallAnimation(canvas) {
             <!-- Device A -->
             <div style="position: absolute; left: 15%; top: 50%; transform: translate(-50%, -50%); text-align: center;">
                 <div class="device active">
-                    <div class="device-screen">🎥</div>
+                    <div class="device-screen">${ico('cam')}</div>
                     <div class="device-label">Caller</div>
                 </div>
             </div>
@@ -625,7 +630,7 @@ function renderVideoCallAnimation(canvas) {
             <!-- Device B -->
             <div style="position: absolute; right: 15%; top: 50%; transform: translate(50%, -50%); text-align: center;">
                 <div class="device active">
-                    <div class="device-screen">📱</div>
+                    <div class="device-screen">${ico('phone')}</div>
                     <div class="device-label">Answerer</div>
                 </div>
             </div>
@@ -636,8 +641,8 @@ function renderVideoCallAnimation(canvas) {
             </div>
 
             <!-- Video Pipe (Foreground) -->
-            <div id="video-pipe" style="position: absolute; left: 25%; right: 25%; top: 40%; height: 6px; background: #ef4444; transform: scaleX(0); transform-origin: left; opacity: 0; border-radius: 3px; box-shadow: 0 0 10px #ef4444;">
-                <div style="position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 0.8rem; color: #ef4444; font-weight: bold;">Media Stream</div>
+            <div id="video-pipe" style="position: absolute; left: 25%; right: 25%; top: 40%; height: 6px; background: var(--viz-accent); transform: scaleX(0); transform-origin: left; opacity: 0; border-radius: 3px;">
+                <div style="position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 0.8rem; color: var(--viz-accent); font-weight: bold;">Media Stream</div>
             </div>
 
             <!-- Camera Icons Flowing -->
@@ -657,7 +662,7 @@ function renderVideoCallAnimation(canvas) {
     for (let i = 0; i < 5; i++) {
         scheduleAnimation(() => {
             const flow = document.createElement('div');
-            flow.textContent = '📷';
+            flow.innerHTML = ico('cam');
             flow.style.cssText = `
                 position: absolute;
                 left: 20%;

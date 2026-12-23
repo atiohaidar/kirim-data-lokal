@@ -19,7 +19,7 @@ const NativeVideo = {
      */
     async startCall() {
         if (!pc || pc.connectionState !== 'connected') {
-            alert('Tunggu sampai terhubung dengan teman!');
+            alert('Tunggu sampai terhubung.');
             return;
         }
 
@@ -48,7 +48,7 @@ const NativeVideo = {
             dc.send(JSON.stringify(signal));
 
             this.isVideoActive = true;
-            addActivityLog('info', '📞 Memanggil video...');
+            addActivityLog('info', 'Memanggil');
             this.startStatsPolling();
 
         } catch (err) {
@@ -233,7 +233,7 @@ const NativeVideo = {
             if (audioTrack) {
                 this.isMuted = !this.isMuted;
                 audioTrack.enabled = !this.isMuted;
-                this.updateControlUI('btn-toggle-mic', this.isMuted, '🎤', '🔇');
+                this.updateControlUI('btn-toggle-mic', this.isMuted, icon('mic'), icon('mic-off'));
             }
         }
     },
@@ -244,7 +244,7 @@ const NativeVideo = {
             if (videoTrack) {
                 this.isCameraOff = !this.isCameraOff;
                 videoTrack.enabled = !this.isCameraOff;
-                this.updateControlUI('btn-toggle-cam', this.isCameraOff, '📹', '🚫');
+                this.updateControlUI('btn-toggle-cam', this.isCameraOff, icon('cam'), icon('cam-off'));
             }
         }
     },
@@ -254,6 +254,7 @@ const NativeVideo = {
         if (btn) {
             btn.innerHTML = isOff ? offIcon : onIcon;
             btn.classList.toggle('off', isOff);
+            btn.setAttribute('aria-pressed', !isOff);
         }
     },
 
@@ -297,7 +298,7 @@ const NativeVideo = {
         if (!this.localStream) return;
         this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
         await this.restartStream();
-        addActivityLog('info', `📷 Kamera: ${this.currentFacingMode === 'user' ? 'Depan' : 'Belakang'}`);
+        addActivityLog('info', `Kamera: ${this.currentFacingMode === 'user' ? 'Depan' : 'Belakang'}`);
     },
 
     async toggleQuality() {
@@ -306,7 +307,7 @@ const NativeVideo = {
         await this.restartStream();
 
         const mode = this.isEcoMode ? 'Eco (Hemat)' : 'HD (Jernih)';
-        addActivityLog('info', `⚡ Mode Video: ${mode}`);
+        addActivityLog('info', `Mode Video: ${mode}`);
 
         // Update UI button text if needed, or toast
         const btn = document.getElementById('btn-quality');

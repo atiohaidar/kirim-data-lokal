@@ -60,16 +60,10 @@ const infoState = {
  */
 function toggleInfoPanel() {
     const panel = document.getElementById('info-panel');
-    const btn = document.getElementById('info-toggle-btn');
-
-    if (panel.classList.contains('visible')) {
-        panel.classList.remove('visible');
-        btn.classList.remove('active');
-        btn.querySelector('span:first-child').textContent = '📊 Tampilkan Informasi';
+    if (panel.open) {
+        panel.close();
     } else {
-        panel.classList.add('visible');
-        btn.classList.add('active');
-        btn.querySelector('span:first-child').textContent = '📊 Sembunyikan Informasi';
+        panel.showModal();
     }
 }
 
@@ -105,7 +99,7 @@ function updateActivityLogUI() {
     const log = infoState.logs[0];
     const html = `
         <div class="log-entry ${log.type}">
-            <span class="log-time">[${log.time}]</span>
+            <span class="log-time">${log.time}</span>
             <span class="log-message">${log.message}</span>
         </div>
     `;
@@ -132,12 +126,19 @@ function updateStatusUI() {
                 statusHtml = '<span class="status-dot connected"></span> Terhubung';
                 break;
             case 'connecting':
-                statusHtml = '<span class="status-dot connecting"></span> Menghubungkan...';
+                statusHtml = '<span class="status-dot connecting"></span> Menghubungkan';
                 break;
             default:
                 statusHtml = '<span class="status-dot disconnected"></span> Terputus';
         }
         statusEl.innerHTML = statusHtml;
+
+        // Same state in the topbar
+        const topStatus = document.getElementById('top-status');
+        if (topStatus) {
+            topStatus.className = `conn ${infoState.status} in-chat`;
+            topStatus.textContent = statusEl.textContent.trim();
+        }
     }
 
     if (roomIdEl) {
@@ -240,7 +241,7 @@ function trackBytesRecv(bytes) {
 function trackFileSent(fileName, fileSize) {
     infoState.stats.filesSent++;
     infoState.stats.bytesSent += fileSize;
-    addActivityLog('success', `📤 File terkirim: ${fileName}`);
+    addActivityLog('success', `File terkirim: ${fileName}`);
     updateStatsUI();
 }
 
@@ -250,7 +251,7 @@ function trackFileSent(fileName, fileSize) {
 function trackFileRecv(fileName, fileSize) {
     infoState.stats.filesRecv++;
     infoState.stats.bytesRecv += fileSize;
-    addActivityLog('success', `📥 File diterima: ${fileName}`);
+    addActivityLog('success', `File diterima: ${fileName}`);
     updateStatsUI();
 }
 
@@ -259,7 +260,7 @@ function trackFileRecv(fileName, fileSize) {
  */
 function trackMsgSent(msg) {
     infoState.stats.msgSent++;
-    addActivityLog('info', `📤 Pesan terkirim`);
+    addActivityLog('info', `Pesan terkirim`);
     updateStatsUI();
     playSendSound();
 }
@@ -269,7 +270,7 @@ function trackMsgSent(msg) {
  */
 function trackMsgRecv(msg) {
     infoState.stats.msgRecv++;
-    addActivityLog('info', `📥 Pesan diterima`);
+    addActivityLog('info', `Pesan diterima`);
     updateStatsUI();
     playReceiveSound();
 }
@@ -283,10 +284,9 @@ function trackMsgRecv(msg) {
  * Add a log entry to a status log container
  * @param {string} containerId - ID of the status log container
  * @param {string} text - Log message
- * @param {string} icon - Emoji icon
  * @param {string} status - 'active', 'success', 'error', or ''
  */
-function statusLog(containerId, text, icon = '⏳', status = 'active') {
+function statusLog(containerId, text, status = 'active') {
     const container = document.getElementById(containerId);
     if (!container) return;
 
@@ -294,17 +294,12 @@ function statusLog(containerId, text, icon = '⏳', status = 'active') {
     container.querySelectorAll('.log-line.active').forEach(line => {
         line.classList.remove('active');
         line.classList.add('success');
-        const iconEl = line.querySelector('.log-icon');
-        if (iconEl) iconEl.textContent = '✓';
     });
 
     // Add new log line
     const line = document.createElement('div');
     line.className = `log-line ${status}`;
-    line.innerHTML = `
-        <span class="log-icon${status === 'active' ? ' spin' : ''}">${icon}</span>
-        <span class="log-text">${text}</span>
-    `;
+    line.textContent = text;
     container.appendChild(line);
     container.scrollTop = container.scrollHeight;
 }
@@ -328,34 +323,34 @@ function initHost() {
     // Update info panel state
     infoState.status = 'connecting';
     infoState.role = 'Host';
-    addActivityLog('info', '🔑 Membuat room baru...');
+    addActivityLog('info', 'Membuat room');
 
     // Clear and start status log
     clearStatusLog('host-status-log');
-    statusLog('host-status-log', 'Membuat ID Room...', '🔑', 'active');
+    statusLog('host-status-log', 'Membuat room', 'active');
 
     // Generate ID but show as "loading" state
     myId = generateId();
     const idDisplay = document.getElementById('my-id-display');
     idDisplay.textContent = '····';
     idDisplay.style.opacity = '0.5';
-    idDisplay.title = 'Menunggu koneksi ke server...';
+    idDisplay.title = 'Menunggu server';
 
     setTimeout(() => {
-        statusLog('host-status-log', `ID Room: ${myId}`, '✓', 'success');
-        statusLog('host-status-log', 'Menghubungkan ke server PeerJS...', '🌐', 'active');
+        statusLog('host-status-log', 'Room dibuat', 'success');
+        statusLog('host-status-log', 'Menghubungkan ke server', 'active');
     }, 300);
 
     try {
         if (typeof Peer === 'undefined') {
-            statusLog('host-status-log', 'Library PeerJS tidak ditemukan!', '❌', 'error');
+            statusLog('host-status-log', 'PeerJS gagal dimuat. Muat ulang halaman.', 'error');
             return;
         }
 
         peer = new Peer(myId, { debug: 1 });
 
         peer.on('open', (id) => {
-            statusLog('host-status-log', 'Terhubung ke server!', '✓', 'success');
+            statusLog('host-status-log', 'Terhubung ke server', 'success');
 
             // Init Video Call
             VideoCall.init(peer);
@@ -363,35 +358,35 @@ function initHost() {
             // NOW the peer is ready - show the actual ID
             idDisplay.textContent = id;
             idDisplay.style.opacity = '1';
-            idDisplay.title = 'Klik untuk salin';
+            idDisplay.title = 'Salin';
 
             // Update info panel with room ID
             infoState.roomId = id;
             updateStatusUI();
-            addActivityLog('success', `🏠 Room ${id} siap`);
+            addActivityLog('success', `Room ${id} siap`);
 
-            statusLog('host-status-log', 'Room siap!', '✓', 'success');
-            statusLog('host-status-log', 'Menunggu teman bergabung...', '📡', 'active');
+            statusLog('host-status-log', 'Room siap', 'success');
+            statusLog('host-status-log', 'Menunggu teman', 'active');
         });
 
         peer.on('connection', (c) => {
-            statusLog('host-status-log', 'Teman terhubung!', '🎉', 'success');
+            statusLog('host-status-log', 'Teman terhubung', 'success');
             conn = c;
             setupConnection();
         });
 
         peer.on('error', (err) => {
-            statusLog('host-status-log', `Error: ${err.type}`, '❌', 'error');
+            statusLog('host-status-log', `Gagal (${err.type}). Coba lagi.`, 'error');
         });
     } catch (e) {
-        statusLog('host-status-log', `Gagal: ${e.message}`, '❌', 'error');
+        statusLog('host-status-log', `Gagal: ${e.message}. Coba lagi.`, 'error');
         console.error(e);
     }
 }
 
 function copyId() {
     const text = document.getElementById('my-id-display').textContent;
-    copyToClipboard(text, "ID Room disalin!");
+    copyToClipboard(text, "Kode disalin");
 }
 
 /**
@@ -403,12 +398,12 @@ function generateQR() {
     const btn = document.getElementById('btn-generate-qr');
 
     if (!myId || myId === '····') {
-        showToast('Tunggu sampai room siap...');
+        showToast('Tunggu sampai room siap');
         return;
     }
 
     if (typeof QRCode === 'undefined') {
-        showToast('Library QR tidak tersedia');
+        showToast('QR gagal dimuat. Muat ulang halaman.');
         return;
     }
 
@@ -427,7 +422,7 @@ function generateQR() {
     qrSection.style.display = 'block';
     btn.style.display = 'none';
 
-    addActivityLog('info', '📱 QR Code ditampilkan');
+    addActivityLog('info', 'QR Code ditampilkan');
 }
 
 // ========================================
@@ -453,7 +448,7 @@ async function startScanner() {
     html5QrCode.start({ facingMode: "environment" }, config, onScanSuccess, onScanFailure)
         .catch(err => {
             console.error("Scanner Error:", err);
-            alert("Gagal membuka kamera: " + err + "\nPastikan anda mengizinkan akses kamera dan menggunakan HTTPS/localhost.");
+            alert("Gagal membuka kamera: " + err + "\nIzinkan kamera, dan buka lewat HTTPS atau localhost.");
             stopScanner();
         });
 }
@@ -500,7 +495,7 @@ function joinRoom() {
     infoState.role = 'Guest';
     infoState.roomId = targetId;
     updateStatusUI();
-    addActivityLog('info', `🔗 Menghubungkan ke room ${targetId}...`);
+    addActivityLog('info', `Menghubungkan ke room ${targetId}`);
 
     // Show and clear status log
     const statusLogEl = document.getElementById('join-status-log');
@@ -508,8 +503,8 @@ function joinRoom() {
     clearStatusLog('join-status-log');
 
     document.getElementById('btn-join').style.display = 'none';
-    statusLog('join-status-log', `Target: Room ${targetId}`, '🎯', 'success');
-    statusLog('join-status-log', 'Menyiapkan koneksi...', '🔧', 'active');
+    statusLog('join-status-log', `Room ${targetId}`, 'success');
+    statusLog('join-status-log', 'Menyiapkan koneksi', 'active');
 
     peer = new Peer({ debug: 1 });
 
@@ -517,32 +512,32 @@ function joinRoom() {
         // Init Video Call
         VideoCall.init(peer);
 
-        statusLog('join-status-log', 'Peer ID aktif!', '✓', 'success');
-        statusLog('join-status-log', `Menghubungkan ke room ${targetId}...`, '📡', 'active');
+        statusLog('join-status-log', 'Terhubung ke server', 'success');
+        statusLog('join-status-log', `Menghubungkan ke room ${targetId}`, 'active');
 
         conn = peer.connect(targetId);
         conn.on('open', () => {
-            statusLog('join-status-log', 'Terhubung!', '🎉', 'success');
+            statusLog('join-status-log', 'Terhubung', 'success');
             setTimeout(() => {
                 statusLogEl.style.display = 'none';
                 setupConnection();
             }, 500);
         });
         conn.on('error', (err) => {
-            statusLog('join-status-log', `Gagal: ${err}`, '❌', 'error');
+            statusLog('join-status-log', `Gagal: ${err}. Coba lagi.`, 'error');
             document.getElementById('btn-join').style.display = 'block';
         });
 
         setTimeout(() => {
             if (!conn.open) {
-                statusLog('join-status-log', 'Timeout! ID room mungkin salah.', '⏱️', 'error');
+                statusLog('join-status-log', 'Tidak terhubung. Periksa kode room.', 'error');
                 document.getElementById('btn-join').style.display = 'block';
             }
         }, 10000);
     });
 
     peer.on('error', err => {
-        statusLog('join-status-log', `Error: ${err.type}`, '❌', 'error');
+        statusLog('join-status-log', `Gagal (${err.type}). Coba lagi.`, 'error');
         document.getElementById('btn-join').style.display = 'block';
     });
 }
@@ -553,7 +548,6 @@ function joinRoom() {
 
 function setupConnection() {
     showStep('step-chat');
-    log("✅ Terhubung dengan teman!");
 
     // Get username from input
     myUsername = getUsername();
@@ -564,7 +558,7 @@ function setupConnection() {
     infoState.peerJoinTime = new Date();
     connectionTime = new Date();
     updateInfoPanel();
-    addActivityLog('success', `✅ Terhubung dengan peer ${conn.peer}`);
+    addActivityLog('success', `Terhubung dengan peer ${conn.peer}`);
 
     // Send our username to peer if we have one
     if (myUsername) {
@@ -587,7 +581,7 @@ function setupConnection() {
             // Handle username message
             peerUsername = data.username;
             updateUsersUI();
-            addActivityLog('info', `👤 Peer bernama: ${peerUsername}`);
+            addActivityLog('info', `Peer bernama: ${peerUsername}`);
         } else {
             // Display with username if available
             // Display without username prefix as requested
@@ -597,10 +591,10 @@ function setupConnection() {
     });
 
     conn.on('close', () => {
-        log("❌ Koneksi terputus.", 'system');
+        log("Koneksi terputus", 'system');
         infoState.status = 'disconnected';
         updateStatusUI();
-        addActivityLog('error', '❌ Koneksi terputus');
+        addActivityLog('error', 'Koneksi terputus');
         setTimeout(() => alert("Koneksi terputus."), 1000);
     });
 }
@@ -663,7 +657,7 @@ let pendingCall = null;
 
 function showIncomingCallModal(call) {
     pendingCall = call;
-    document.getElementById('incoming-caller-id').textContent = 'Dari: ' + (call.peer || 'Unknown');
+    document.getElementById('incoming-caller-id').textContent = call.peer || '';
     document.getElementById('incoming-call-modal').classList.add('active');
     playReceiveSound(); // Use existing sound as ringtone
 }

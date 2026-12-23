@@ -1,28 +1,3 @@
-// ========================================
-// SPLASH SCREEN (Fast 500ms)
-// ========================================
-
-/**
- * Initialize splash screen - quick 500ms zoom out with page fade in
- */
-function initSplashScreen() {
-    const splash = document.getElementById('splash-screen');
-    if (!splash) return;
-
-    // Quick splash: zoom out + page fade in simultaneously
-    setTimeout(() => {
-        splash.classList.add('zoom-out');
-
-        // Show main content as splash zooms out
-        document.querySelector('.container')?.classList.add('fade-in');
-
-        setTimeout(() => {
-            splash.classList.add('hidden');
-            triggerEntranceAnimations();
-        }, 500);
-    }, 500);  // Start transition after 500ms
-}
-
 /**
  * Create matrix rain effect
  */
@@ -169,53 +144,6 @@ function playSendSound() {
 }
 
 // ========================================
-// RIPPLE EFFECT
-// ========================================
-
-/**
- * Create ripple effect on button click
- * @param {Event} event - Click event
- */
-function createRipple(event) {
-    const button = event.currentTarget;
-
-    // Remove existing ripples
-    const existingRipple = button.querySelector('.ripple');
-    if (existingRipple) {
-        existingRipple.remove();
-    }
-
-    // Create ripple element
-    const ripple = document.createElement('span');
-    ripple.classList.add('ripple');
-
-    // Calculate position
-    const rect = button.getBoundingClientRect();
-    const size = Math.max(rect.width, rect.height);
-    const x = event.clientX - rect.left - size / 2;
-    const y = event.clientY - rect.top - size / 2;
-
-    // Apply styles
-    ripple.style.width = ripple.style.height = `${size}px`;
-    ripple.style.left = `${x}px`;
-    ripple.style.top = `${y}px`;
-
-    button.appendChild(ripple);
-
-    // Remove after animation
-    setTimeout(() => ripple.remove(), 600);
-}
-
-/**
- * Initialize ripple effects on all buttons
- */
-function initRippleEffects() {
-    document.querySelectorAll('.btn:not(.text-link)').forEach(btn => {
-        btn.addEventListener('click', createRipple);
-    });
-}
-
-// ========================================
 // SUCCESS EFFECTS
 // ========================================
 
@@ -225,7 +153,7 @@ function initRippleEffects() {
  * @param {number} y - Y position (optional, defaults to center)
  */
 function showConfetti(x = window.innerWidth / 2, y = window.innerHeight / 2) {
-    const colors = ['#6366f1', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#ec4899'];
+    const colors = ['#1C1D1B', '#2E5A4C', '#5E8C7C', '#B58938', '#9E4A3B', '#56636B'];
     const particleCount = 30;
 
     for (let i = 0; i < particleCount; i++) {
@@ -367,25 +295,3 @@ function showStepAnimated(id, direction = 'right') {
 
     currentStep = id;
 }
-
-// ========================================
-// INITIALIZATION
-// ========================================
-
-document.addEventListener('DOMContentLoaded', () => {
-    // Initialize splash screen
-    initSplashScreen();
-
-    // Initialize ripple effects
-    initRippleEffects();
-
-    // Re-initialize ripples when DOM changes (for dynamically added buttons)
-    const observer = new MutationObserver(() => {
-        initRippleEffects();
-    });
-
-    observer.observe(document.body, {
-        childList: true,
-        subtree: true
-    });
-});

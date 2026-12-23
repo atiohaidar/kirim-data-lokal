@@ -13,330 +13,210 @@
     <link rel="stylesheet" href="css/common.css">
     <link rel="stylesheet" href="css/chat.css">
     <link rel="stylesheet" href="css/native.css">
-    <link rel="stylesheet" href="css/native.css">
     <link rel="stylesheet" href="css/video.css">
     <link rel="stylesheet" href="css/info-panel.css">
 </head>
 
-<body>
-    <!-- Epic Splash Screen -->
-    <div id="splash-screen" class="splash-screen">
-        <div class="splash-content">
-            <div class="rocket-trail"></div>
-            <div class="splash-logo" id="splash-rocket">📡</div>
-            <div class="splash-title">
-                <span class="hacker-text" data-text="Tanpa Server">Tanpa Server</span>
+<body data-step="step-role">
+    <!-- Ikon garis -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-menu" viewBox="0 0 16 16"><path d="M8 3.2v.1M8 8v.1M8 12.8v.1" stroke-width="2.2" /></symbol>
+        <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></symbol>
+        <symbol id="i-upload" viewBox="0 0 16 16"><path d="M8 10.5V3M5 5.7l3-3 3 3M3 10.5V13h10v-2.5" /></symbol>
+        <symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3.5M4 7.2l4-4 4 4" /></symbol>
+        <symbol id="i-file" viewBox="0 0 16 16"><path d="M4 2h5l3 3v9H4zM9 2v3h3" /></symbol>
+        <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></symbol>
+        <symbol id="i-copy" viewBox="0 0 16 16"><path d="M6 5.5h7V14H6zM10 5.5V2H3v8.5h3" /></symbol>
+        <symbol id="i-mic" viewBox="0 0 16 16"><path d="M8 1.8a2 2 0 0 0-2 2V8a2 2 0 0 0 4 0V3.8a2 2 0 0 0-2-2zM3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.2" /></symbol>
+        <symbol id="i-mic-off" viewBox="0 0 16 16"><path d="M6 6.5V8a2 2 0 0 0 3.3 1.5M10 7V3.8a2 2 0 0 0-3.8-.9M3.5 7.5a4.5 4.5 0 0 0 7.5 3.3M12.5 7.5a4.5 4.5 0 0 1-.4 1.9M8 12v2.2M2 2l12 12" /></symbol>
+        <symbol id="i-cam" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="9" height="9" rx="1.5" /><path d="M10.5 7l4-2.2v6.4l-4-2.2" /></symbol>
+        <symbol id="i-cam-off" viewBox="0 0 16 16"><path d="M10.5 8.5V5A1.5 1.5 0 0 0 9 3.5H6M3.5 3.6A1.5 1.5 0 0 0 1.5 5v6A1.5 1.5 0 0 0 3 12.5h6a1.5 1.5 0 0 0 1.2-.6M10.5 7l4-2.2v6.4l-1.8-1M2 2l12 12" /></symbol>
+        <symbol id="i-switch" viewBox="0 0 16 16"><path d="M13 7A5.2 5.2 0 0 0 3.6 5M3 2.5V5.2h2.7M3 9a5.2 5.2 0 0 0 9.4 2M13 13.5v-2.7h-2.7" /></symbol>
+        <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" /><path d="M8 7.3v3.6M8 5v.1" /></symbol>
+        <symbol id="i-hangup" viewBox="0 0 16 16"><path d="M1.8 9.3c3.4-3.5 9-3.5 12.4 0l-1.7 2-2.7-1.1V8.3a7.5 7.5 0 0 0-3.6 0v1.9l-2.7 1.1z" /></symbol>
+    </svg>
+
+    <header class="topbar">
+        <h1>Kirim Data</h1>
+        <span id="top-status" class="conn connected in-chat" role="status">Terhubung</span>
+        <button class="icon-btn" type="button" onclick="openMenu()" aria-label="Menu" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-menu" /></svg></button>
+    </header>
+
+    <main class="container">
+        <!-- STEP 1: PILIH PERAN -->
+        <div id="step-role" class="step active">
+            <h2>Kirim tanpa server</h2>
+            <button class="btn" type="button" onclick="startHost()">Saya pengirim</button>
+            <button class="btn secondary" type="button" onclick="startJoiner()">Saya penerima</button>
+        </div>
+
+        <!-- HOST STEP 1: LOADING -->
+        <div id="host-step-1" class="step">
+            <p class="waiting" role="status">Membuat undangan</p>
+        </div>
+
+        <!-- HOST STEP 2: KIRIM UNDANGAN, TEMPEL BALASAN -->
+        <div id="host-step-2" class="step">
+            <div class="manual-area">
+                <h3>1. Kirim undangan</h3>
+                <textarea id="host-offer-text" class="field" aria-label="Kode undangan" readonly onclick="this.select()"></textarea>
+                <div class="btn-row">
+                    <button class="btn secondary" type="button" onclick="copyToClipboard('host-offer-text')">Salin</button>
+                    <button class="btn secondary" type="button" onclick="downloadTicket('offer')">Unduh file</button>
+                </div>
             </div>
-            <div class="splash-loader">
-                <div class="loader-bar"></div>
+
+            <div class="manual-area">
+                <h3>2. Tempel balasan</h3>
+                <textarea id="host-answer-input" class="field" aria-label="Kode balasan"></textarea>
+                <div class="btn-row">
+                    <button class="btn secondary" type="button" onclick="triggerUpload('host-upload')">Unggah file</button>
+                    <button class="btn" type="button" onclick="handleManualText('answer', 'host-answer-input')">Hubungkan</button>
+                </div>
+                <input type="file" id="host-upload" accept=".json" onchange="handleFileUpload(this, 'answer')">
             </div>
         </div>
-    </div>
 
-    <div class="page-layout">
-        <div class="container" style="text-align: center;">
-            <!-- STEP 1: PILIH PERAN -->
-            <div id="step-role" class="step active">
-                <h1>📡 WebRTC Tanpa Server</h1>
-                <p class="subtitle">Transfer file tanpa internet.<br>Tukar tiket untuk terhubung.</p>
-
-                <a href="native-how-it-works.html" class="btn text-link"
-                    style="margin-bottom: 1.5rem; display: inline-block; font-size: 0.9rem;">
-                    🤔 Bagaimana cara kerjanya?
-                </a>
-
-                <button class="btn" onclick="startHost()">
-                    <span>📤 Saya Pengirim</span>
-                </button>
-                <button class="btn secondary" onclick="startJoiner()">
-                    <span>📥 Saya Penerima</span>
-                </button>
+        <!-- JOINER STEP 1: TEMPEL UNDANGAN -->
+        <div id="joiner-step-1" class="step">
+            <h2>Tempel undangan</h2>
+            <textarea id="join-offer-input" class="field" aria-label="Kode undangan"></textarea>
+            <div class="btn-row">
+                <button class="btn secondary" type="button" onclick="triggerUpload('join-upload-offer')">Unggah file</button>
+                <button class="btn" type="button" onclick="handleManualText('offer', 'join-offer-input')">Lanjut</button>
             </div>
+            <input type="file" id="join-upload-offer" accept=".json" onchange="handleFileUpload(this, 'offer')">
 
-            <!-- HOST STEP 1: LOADING -->
-            <div id="host-step-1" class="step">
-                <h1>⏳ Membuat Tiket</h1>
-                <p class="subtitle">Tunggu sebentar...</p>
-
-                <div class="waiting-animation">
-                    <div class="loader">⏳</div>
-                    <p class="waiting-text">Sedang menyiapkan tiket undangan...</p>
-                </div>
-            </div>
-
-            <!-- HOST STEP 2: DOWNLOAD & UPLOAD TICKET -->
-            <div id="host-step-2" class="step">
-                <h1>📤 Langkah 1/2</h1>
-                <p class="subtitle">Salin & kirim tiket undangan ke teman</p>
-
-                <div class="manual-area visible">
-                    <p>1. Salin kode ini & kirim (WA/Chat):</p>
-                    <textarea id="host-offer-text" readonly onclick="this.select()"></textarea>
-                    <button class="btn" onclick="copyToClipboard('host-offer-text')">📋 Salin ke Clipboard</button>
-                </div>
-
-                <button class="btn text-link secondary-option" onclick="toggleManual('host-file-area')">
-                    Atau gunakan file JSON (Opsi lain) ▼
-                </button>
-
-                <div id="host-file-area" class="manual-area">
-                    <button class="btn download" onclick="downloadTicket('offer')">
-                        📥 Unduh Tiket sebagai File .JSON
-                    </button>
-                </div>
-
-                <hr class="step-divider">
-
-                <h3>📥 Selanjutnya</h3>
-                <p class="subtitle" style="margin-bottom: 1rem;">Tempel tiket balasan dari teman</p>
-
-                <div class="manual-area visible">
-                    <textarea id="host-answer-input" placeholder="2. Tempel kode balasan teman di sini..."></textarea>
-                    <button class="btn" onclick="handleManualText('answer', 'host-answer-input')">
-                        Proses Koneksi
-                    </button>
-                </div>
-
-                <button class="btn text-link secondary-option" onclick="toggleManual('host-upload-area')">
-                    Atau upload file balasan .JSON ▼
-                </button>
-
-                <div id="host-upload-area" class="manual-area">
-                    <div class="drop-zone" id="host-drop" onclick="triggerUpload('host-upload')">
-                        <span class="icon-large">📂</span>
-                        <p>Klik atau tarik file "tiket-balasan.json"</p>
-                    </div>
-                    <input type="file" id="host-upload" accept=".json" onchange="handleFileUpload(this, 'answer')">
-                </div>
-            </div>
-
-            <!-- JOINER STEP 1: UPLOAD TICKET -->
-            <div id="joiner-step-1" class="step">
-                <h1>📥 Langkah 1/2</h1>
-                <p class="subtitle">Tempel kode undangan dari pengirim</p>
-
-                <div class="manual-area visible">
-                    <textarea id="join-offer-input" placeholder="Tempel kode undangan teman di sini..."></textarea>
-                    <button class="btn" onclick="handleManualText('offer', 'join-offer-input')">
-                        Proses Kode
-                    </button>
-                </div>
-
-                <button class="btn text-link secondary-option" onclick="toggleManual('join-upload-area')">
-                    Atau upload file undangan .JSON ▼
-                </button>
-
-                <div id="join-upload-area" class="manual-area">
-                    <div class="drop-zone" id="join-drop" onclick="triggerUpload('join-upload-offer')">
-                        <span class="icon-large">📨</span>
-                        <p>Klik atau tarik file "tiket-undangan.json"</p>
-                    </div>
-                    <input type="file" id="join-upload-offer" accept=".json" onchange="handleFileUpload(this, 'offer')">
-                </div>
-
-                <button class="btn secondary" onclick="showStep('step-role', 'left')">← Kembali</button>
-            </div>
-
-            <!-- JOINER STEP 2: DOWNLOAD ANSWER -->
-            <div id="joiner-step-2" class="step">
-                <h1>📤 Langkah 2/2</h1>
-                <p class="subtitle">Kirim kode balasan ke pengirim</p>
-
-                <div class="ticket-status">
-                    <span class="icon">✅</span>
-                    Kode Balasan Siap!
-                </div>
-
-                <div class="manual-area visible">
-                    <p>Salin kode balasan ini & kirim balik:</p>
-                    <textarea id="join-answer-text" readonly onclick="this.select()"></textarea>
-                    <button class="btn" onclick="copyToClipboard('join-answer-text')">📋 Salin ke Clipboard</button>
-                </div>
-
-                <button class="btn text-link secondary-option" onclick="toggleManual('join-file-area')">
-                    Atau unduh file .JSON ▼
-                </button>
-
-                <div id="join-file-area" class="manual-area">
-                    <button class="btn download" onclick="downloadTicket('answer')">
-                        📥 Unduh Tiket Balasan
-                    </button>
-                </div>
-
-                <div class="waiting-animation" style="margin-top: 1rem;">
-                    <div class="radar-container">
-                        <div class="radar-wave"></div>
-                        <div class="radar-wave"></div>
-                        <div class="radar-wave"></div>
-                        <div class="radar-center"></div>
-                    </div>
-                    <p class="waiting-text">Menunggu pengirim memproses...</p>
-                </div>
-            </div>
-
-            <!-- CHAT ROOM -->
-            <div id="step-chat" class="step">
-                <div class="connected-badge">
-                    <span class="connected-dot"></span>
-                    Terhubung - Siap kirim file!
-                </div>
-
-                <div class="chat-container" id="chat-zone">
-                    <div class="chat-box" id="msgs">
-                        <div class="msg system">
-                            ✅ <b>Berhasil terhubung!</b><br>
-                            Kirim pesan, tarik file, atau paste gambar.
-                        </div>
-                    </div>
-
-                    <!-- Drag & Drop Overlay -->
-                    <div id="drag-overlay" class="drag-overlay" style="display: none;">
-                        <div class="drag-content">
-                            <span class="emoji">📂</span>
-                            Lepaskan file di sini
-                        </div>
-                    </div>
-
-                    <div class="chat-input">
-                        <input type="text" id="msgInput" placeholder="Tulis pesan..."
-                            onkeypress="if(event.key==='Enter') sendMsg()">
-                        <button class="btn btn-video" onclick="NativeVideo.startCall()" title="Video Call">📹</button>
-                        <button class="btn send-btn" onclick="sendMsg()">➤</button>
-                    </div>
-                </div>
-
-                <label for="fileTransferInput">📎 Kirim file (klik, drag & drop, atau paste)</label>
-                <input type="file" id="fileTransferInput" multiple style="display: none;"
-                    onchange="sendFileTransferManual()">
-
-                <!-- Toggle Button for Info Panel -->
-                <button class="info-toggle-btn" id="info-toggle-btn" onclick="toggleInfoPanel()">
-                    <span>📊 Tampilkan Informasi</span>
-                    <span class="toggle-icon">▼</span>
-                </button>
-
-                <div style="text-align: center; margin-top: 1rem;">
-                    <button class="btn secondary danger" onclick="resetApp()"
-                        style="width: auto; padding: 8px 20px; font-size: 0.85rem;">
-                        Keluar Room
-                    </button>
-                </div>
-            </div>
-
-
+            <button class="btn plain" type="button" onclick="showStep('step-role', 'left')">Kembali</button>
         </div>
-        <!-- Information Panel -->
-        <div class="info-panel" id="info-panel">
-            <div class="info-panel-header">
-                <h3>📊 Informasi Tambahan</h3>
-            </div>
 
-            <!-- Status Koneksi -->
-            <div class="info-card">
-                <div class="info-card-header">
-                    <span class="card-icon">🔌</span>
-                    Status Koneksi
+        <!-- JOINER STEP 2: KIRIM BALASAN -->
+        <div id="joiner-step-2" class="step">
+            <h2>Kirim balasan</h2>
+            <textarea id="join-answer-text" class="field" aria-label="Kode balasan" readonly onclick="this.select()"></textarea>
+            <div class="btn-row">
+                <button class="btn secondary" type="button" onclick="downloadTicket('answer')">Unduh file</button>
+                <button class="btn" type="button" onclick="copyToClipboard('join-answer-text')">Salin</button>
+            </div>
+            <p class="waiting" role="status">Menunggu pengirim</p>
+        </div>
+
+        <!-- Chat -->
+        <div id="step-chat" class="step">
+            <div class="chat-container" id="chat-zone">
+                <div class="file-drop">
+                    <svg class="ico" aria-hidden="true"><use href="#i-upload" /></svg>
+                    <button class="btn" type="button" onclick="triggerFileInput('fileTransferInput')">Kirim file</button>
+                    <input type="file" id="fileTransferInput" multiple onchange="sendFileTransferManual()">
                 </div>
+
+                <div class="chat-box" id="msgs" role="log"></div>
+
+                <div class="chat-input">
+                    <input type="text" id="msgInput" class="field" placeholder="Tulis pesan" aria-label="Tulis pesan" onkeypress="if(event.key==='Enter') sendMsg()">
+                    <button class="icon-btn send-btn" type="button" onclick="sendMsg()" aria-label="Kirim"><svg class="ico" aria-hidden="true"><use href="#i-send" /></svg></button>
+                </div>
+
+                <div id="drag-overlay" class="drag-overlay" style="display: none;">
+                    <div class="drag-content">Lepaskan file</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Menu: popover di layar lebar, lembar bawah di HP -->
+    <dialog id="app-menu" class="sheet" aria-label="Menu" onclick="if (event.target === this) this.close()">
+        <div class="sheet-body">
+            <button class="menu-row in-chat" type="button" onclick="closeMenu(); NativeVideo.startCall()">Video call</button>
+            <button class="menu-row in-chat" type="button" onclick="closeMenu(); toggleInfoPanel()">Informasi</button>
+            <button class="menu-row danger in-chat" type="button" onclick="closeMenu(); resetApp()">Keluar room</button>
+            <a class="menu-row before-chat" href="native-how-it-works.html">Cara kerja</a>
+        </div>
+    </dialog>
+
+    <!-- Informasi -->
+    <dialog id="info-panel" class="sheet wide" aria-label="Informasi" onclick="if (event.target === this) this.close()">
+        <div class="sheet-body">
+            <div class="sheet-head">
+                <h2>Informasi</h2>
+                <button class="icon-btn" type="button" onclick="toggleInfoPanel()" aria-label="Tutup"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
+            </div>
+            <div class="info-body">
                 <div class="status-item">
                     <span class="status-label">Status</span>
-                    <span class="status-value" id="info-status">
-                        <span class="status-dot connecting"></span>
-                        Menunggu...
-                    </span>
+                    <span class="status-value" id="info-status"><span class="status-dot connecting"></span> Menunggu</span>
                 </div>
                 <div class="status-item">
-                    <span class="status-label">Role</span>
+                    <span class="status-label">Peran</span>
                     <span class="status-value" id="info-role">-</span>
                 </div>
-            </div>
 
-            <!-- Statistik Transfer -->
-            <div class="info-card">
-                <div class="info-card-header">
-                    <span class="card-icon">📈</span>
-                    Statistik Transfer
-                </div>
-                <div class="stats-grid">
-                    <div class="stat-item">
-                        <div class="stat-value" id="stat-bytes-sent">0 B</div>
-                        <div class="stat-label">Dikirim</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="stat-bytes-recv">0 B</div>
-                        <div class="stat-label">Diterima</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="stat-files-sent">0</div>
-                        <div class="stat-label">File Kirim</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="stat-files-recv">0</div>
-                        <div class="stat-label">File Terima</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="stat-msg-sent">0</div>
-                        <div class="stat-label">Pesan Kirim</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="stat-msg-recv">0</div>
-                        <div class="stat-label">Pesan Terima</div>
-                    </div>
-                </div>
-            </div>
+                <table class="stats">
+                    <tr>
+                        <td></td>
+                        <th scope="col">Dikirim</th>
+                        <th scope="col">Diterima</th>
+                    </tr>
+                    <tr>
+                        <th scope="row">Data</th>
+                        <td id="stat-bytes-sent">0 B</td>
+                        <td id="stat-bytes-recv">0 B</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">File</th>
+                        <td id="stat-files-sent">0</td>
+                        <td id="stat-files-recv">0</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Pesan</th>
+                        <td id="stat-msg-sent">0</td>
+                        <td id="stat-msg-recv">0</td>
+                    </tr>
+                </table>
 
-            <!-- Log Aktivitas -->
-            <div class="info-card">
-                <div class="info-card-header">
-                    <span class="card-icon">📝</span>
-                    Log Aktivitas
-                </div>
-                <div class="activity-log" id="activity-log">
-                    <div class="empty-log">Belum ada aktivitas</div>
-                </div>
+                <div class="activity-log" id="activity-log"></div>
             </div>
         </div>
-        <!-- Video Call Overlay -->
-        <div id="video-overlay" class="video-overlay">
-            <div class="remote-video-container">
-                <video id="remote-video" autoplay playsinline></video>
-                <div id="video-stats" class="video-stats">
-                    <div id="stat-rtt">RTT: -</div>
-                    <div id="stat-fps">FPS: -</div>
-                    <div id="stat-bitrate">Bitrate: -</div>
-                    <div id="stat-res">Res: -</div>
-                    <div id="stat-loss">Loss: 0%</div>
-                </div>
-                <div class="local-video-container">
-                    <video id="local-video" autoplay muted playsinline></video>
-                </div>
+    </dialog>
+
+    <!-- Copy Toast Notification -->
+    <div id="copy-toast" class="copy-toast" role="status">Disalin</div>
+
+    <!-- Video Call Overlay -->
+    <div id="video-overlay" class="video-overlay">
+        <div class="remote-video-container">
+            <video id="remote-video" autoplay playsinline></video>
+            <div id="video-stats" class="video-stats">
+                <div id="stat-rtt">RTT: -</div>
+                <div id="stat-fps">FPS: -</div>
+                <div id="stat-bitrate">Bitrate: -</div>
+                <div id="stat-res">Res: -</div>
+                <div id="stat-loss">Loss: 0%</div>
             </div>
-            <div class="video-controls">
-                <button id="btn-stats" class="video-btn" onclick="NativeVideo.toggleStats()"
-                    title="Info Statistik">ℹ️</button>
-                <button id="btn-switch-cam" class="video-btn" onclick="NativeVideo.switchCamera()"
-                    title="Ganti Kamera">🔄</button>
-                <button id="btn-toggle-mic" class="video-btn" onclick="NativeVideo.toggleAudio()">🎤</button>
-                <button id="btn-hangup" class="video-btn hangup" onclick="NativeVideo.endCall()">📞</button>
-                <button id="btn-toggle-cam" class="video-btn" onclick="NativeVideo.toggleVideo()">📹</button>
+            <div class="local-video-container">
+                <video id="local-video" autoplay muted playsinline></video>
             </div>
         </div>
-
-        <!-- Incoming Call Modal -->
-        <div id="incoming-call-modal" class="incoming-call-modal">
-            <div class="call-pulse"></div>
-            <div class="caller-info">
-                <div>📞 Panggilan Masuk...</div>
-                <div style="font-size: 0.8em; opacity: 0.8;" id="incoming-caller-id">Teman</div>
-            </div>
-            <div class="call-actions">
-                <button class="btn-reject" onclick="rejectNativeCall()">✖</button>
-                <button class="btn-accept" onclick="acceptNativeCall()">✔</button>
-            </div>
+        <div class="video-controls">
+            <button id="btn-stats" class="video-btn" type="button" onclick="NativeVideo.toggleStats()" aria-label="Statistik"><svg class="ico" aria-hidden="true"><use href="#i-info" /></svg></button>
+            <button id="btn-switch-cam" class="video-btn" type="button" onclick="NativeVideo.switchCamera()" aria-label="Ganti kamera"><svg class="ico" aria-hidden="true"><use href="#i-switch" /></svg></button>
+            <button id="btn-toggle-mic" class="video-btn" aria-pressed="true" type="button" onclick="NativeVideo.toggleAudio()" aria-label="Mikrofon"><svg class="ico" aria-hidden="true"><use href="#i-mic" /></svg></button>
+            <button id="btn-toggle-cam" class="video-btn" aria-pressed="true" type="button" onclick="NativeVideo.toggleVideo()" aria-label="Kamera"><svg class="ico" aria-hidden="true"><use href="#i-cam" /></svg></button>
+            <button id="btn-hangup" class="video-btn hangup" type="button" onclick="NativeVideo.endCall()" aria-label="Akhiri"><svg class="ico" aria-hidden="true"><use href="#i-hangup" /></svg></button>
         </div>
     </div>
 
-    <!-- Copy Toast Notification -->
-    <div id="copy-toast" class="copy-toast">Salin Berhasil! ✅</div>
+    <!-- Incoming Call -->
+    <div id="incoming-call-modal" class="incoming-call-modal" role="alertdialog" aria-label="Panggilan masuk">
+        <div class="caller-info">
+            <b>Panggilan masuk</b>
+            <span id="incoming-caller-id">Teman</span>
+        </div>
+        <div class="call-actions">
+            <button class="btn secondary" type="button" onclick="rejectNativeCall()">Tolak</button>
+            <button class="btn" type="button" onclick="acceptNativeCall()">Terima</button>
+        </div>
+    </div>
 
     <!-- Modular JavaScript -->
     <script src="js/entrance.js"></script>

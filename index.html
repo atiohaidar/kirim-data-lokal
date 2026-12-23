@@ -23,253 +23,155 @@
     <link rel="stylesheet" href="css/info-panel.css">
 </head>
 
-<body>
-    <!-- Epic Splash Screen -->
-    <div id="splash-screen" class="splash-screen">
-        <!-- Zoom container -->
-        <div class="splash-content">
-            <div class="rocket-trail"></div>
-            <div class="splash-logo" id="splash-rocket">🚀</div>
-            <div class="splash-title">
-                <span class="hacker-text" data-text="Kirim Data">Kirim Data</span>
-            </div>
-            <div class="splash-subtitle">
-                <span class="typewriter" id="splash-typewriter"></span>
-                <span class="cursor">▮</span>
-            </div>
-            <div class="splash-loader">
-                <div class="loader-bar"></div>
-            </div>
+<body data-step="step-menu">
+    <!-- Ikon garis -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-menu" viewBox="0 0 16 16"><path d="M8 3.2v.1M8 8v.1M8 12.8v.1" stroke-width="2.2" /></symbol>
+        <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></symbol>
+        <symbol id="i-upload" viewBox="0 0 16 16"><path d="M8 10.5V3M5 5.7l3-3 3 3M3 10.5V13h10v-2.5" /></symbol>
+        <symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3.5M4 7.2l4-4 4 4" /></symbol>
+        <symbol id="i-file" viewBox="0 0 16 16"><path d="M4 2h5l3 3v9H4zM9 2v3h3" /></symbol>
+        <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></symbol>
+        <symbol id="i-copy" viewBox="0 0 16 16"><path d="M6 5.5h7V14H6zM10 5.5V2H3v8.5h3" /></symbol>
+        <symbol id="i-mic" viewBox="0 0 16 16"><path d="M8 1.8a2 2 0 0 0-2 2V8a2 2 0 0 0 4 0V3.8a2 2 0 0 0-2-2zM3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.2" /></symbol>
+        <symbol id="i-mic-off" viewBox="0 0 16 16"><path d="M6 6.5V8a2 2 0 0 0 3.3 1.5M10 7V3.8a2 2 0 0 0-3.8-.9M3.5 7.5a4.5 4.5 0 0 0 7.5 3.3M12.5 7.5a4.5 4.5 0 0 1-.4 1.9M8 12v2.2M2 2l12 12" /></symbol>
+        <symbol id="i-cam" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="9" height="9" rx="1.5" /><path d="M10.5 7l4-2.2v6.4l-4-2.2" /></symbol>
+        <symbol id="i-cam-off" viewBox="0 0 16 16"><path d="M10.5 8.5V5A1.5 1.5 0 0 0 9 3.5H6M3.5 3.6A1.5 1.5 0 0 0 1.5 5v6A1.5 1.5 0 0 0 3 12.5h6a1.5 1.5 0 0 0 1.2-.6M10.5 7l4-2.2v6.4l-1.8-1M2 2l12 12" /></symbol>
+        <symbol id="i-switch" viewBox="0 0 16 16"><path d="M13 7A5.2 5.2 0 0 0 3.6 5M3 2.5V5.2h2.7M3 9a5.2 5.2 0 0 0 9.4 2M13 13.5v-2.7h-2.7" /></symbol>
+        <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" /><path d="M8 7.3v3.6M8 5v.1" /></symbol>
+        <symbol id="i-hangup" viewBox="0 0 16 16"><path d="M1.8 9.3c3.4-3.5 9-3.5 12.4 0l-1.7 2-2.7-1.1V8.3a7.5 7.5 0 0 0-3.6 0v1.9l-2.7 1.1z" /></symbol>
+    </svg>
+
+    <header class="topbar">
+        <h1>Kirim Data</h1>
+        <span id="top-status" class="conn connected in-chat" role="status">Terhubung</span>
+        <button class="icon-btn" type="button" onclick="openMenu()" aria-label="Menu" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-menu" /></svg></button>
+    </header>
+
+    <main class="container">
+        <!-- Step 1: Menu Awal -->
+        <div id="step-menu" class="step active">
+            <h2>Kirim file antar perangkat</h2>
+            <button class="btn" type="button" onclick="initHost()">Buat room</button>
+            <button class="btn secondary" type="button" onclick="showJoin()">Gabung</button>
         </div>
-    </div>
 
-    <div class="page-layout">
-        <div class="container">
-            <!-- Step 1: Menu Awal -->
-            <div id="step-menu" class="step active">
-                <h1>🚀 Kirim Data</h1>
-                <p class="subtitle">
-                    Transfer file langsung antar perangkat.<br>
-                    Menggunakan Peer Js
-                </p>
+        <!-- Step 2: Host Room (QR) -->
+        <div id="step-host" class="step">
+            <h2>Kode room</h2>
+            <button type="button" id="my-id-display" class="id-display" onclick="copyId()" title="Salin">...</button>
 
-                <!-- Optional Username -->
-                <!-- <div class="username-input-group">
-                    <input type="text" id="username-input" class="username-input" placeholder="Username (opsional)"
-                        maxlength="20">
-                </div> -->
-
-                <button class="btn" onclick="initHost()">
-                    <span>📡 Buat Room Baru</span>
-                </button>
-                <button class="btn secondary" onclick="showJoin()">
-                    <span>🔗 Gabung ke Room</span>
-                </button>
-                <button class="btn secondary" onclick="window.location='how-it-works.html'"
-                    style="margin-top: 0.5rem; background: transparent; border: 1px solid rgba(255,255,255,0.2);">
-                    <span>❓ Bagaimana Cara Kerjanya?</span>
-                </button>
-
-                <p style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
-                    Ingin mencoba versi murni <b>WebRTC (Tanpa Server)</b> tanpa server PeerJS?<br>
-                    <a href="./native.html"
-                        style="color: var(--primary); text-decoration: none; border-bottom: 1px dashed var(--primary);">
-                        Coba Mode Manual di sini ↗
-                    </a>
-                </p>
+            <!-- Optional QR Code Section -->
+            <div id="qr-section" style="display: none;">
+                <div class="qr-container" id="qrcode"></div>
             </div>
+            <button id="btn-generate-qr" class="btn secondary" type="button" onclick="generateQR()">Tampilkan QR</button>
 
-            <!-- Step 2: Host Room (QR) -->
-            <div id="step-host" class="step">
-                <h1>📡 Room Kamu</h1>
-                <p class="subtitle">Bagikan kode room untuk terhubung</p>
+            <div class="status-log" id="host-status-log" role="status"></div>
 
-                <p style="text-align: center; margin:0; font-size:0.9rem; color:var(--text-secondary);">Kode Room:</p>
-                <div id="my-id-display" class="id-display" onclick="copyId()" title="Klik untuk salin">...</div>
+            <button class="btn plain" type="button" onclick="showStep('step-menu', 'left')">Kembali</button>
+        </div>
 
-                <!-- Optional QR Code Section -->
-                <div id="qr-section" style="display: none;">
-                    <div class="qr-container" id="qrcode"></div>
-                </div>
-                <button id="btn-generate-qr" class="btn secondary" onclick="generateQR()"
-                    style="margin-bottom: 0.5rem;">
-                    <span>📱 Tampilkan QR Code</span>
-                </button>
+        <!-- Step 3: Join Input / Scan -->
+        <div id="step-join" class="step">
+            <h2>Gabung room</h2>
+            <input type="text" id="join-id-input" class="field code-field" placeholder="Kode room" aria-label="Kode room"
+                maxlength="6" autocomplete="off">
+            <button id="btn-join" class="btn" type="button" onclick="joinRoom()">Hubungkan</button>
 
-                <!-- Status Log - Cinematic Loading -->
-                <div class="status-log" id="host-status-log">
-                    <div class="log-line">
-                        <span class="log-icon">⏳</span>
-                        <span class="log-text">Menyiapkan koneksi...</span>
-                    </div>
-                </div>
+            <div id="reader"></div>
+            <button id="btn-scan" class="btn secondary" type="button" onclick="startScanner()">Pindai QR</button>
 
-                <button class="btn secondary" onclick="showStep('step-menu', 'left')">← Kembali</button>
-            </div>
+            <div class="status-log" id="join-status-log" role="status" style="display: none;"></div>
 
-            <!-- Step 3: Join Input / Scan -->
-            <div id="step-join" class="step">
-                <h1>🔗 Gabung Room</h1>
-                <p class="subtitle">Scan QR atau masukkan kode room</p>
+            <button class="btn plain" type="button" onclick="stopScanner(); showStep('step-menu', 'left')">Kembali</button>
+        </div>
 
-                <div id="reader"></div>
-
-                <button id="btn-scan" class="btn" onclick="startScanner()">📷 Scan QR Kamera</button>
-
-                <div style="text-align: center; margin: 1.5rem 0; color: var(--text-muted);">
-                    <span style="background: var(--bg-dark); padding: 0 1rem;">atau</span>
+        <!-- Chat -->
+        <div id="step-chat" class="step">
+            <div class="chat-container" id="chat-zone">
+                <div class="file-drop">
+                    <svg class="ico" aria-hidden="true"><use href="#i-upload" /></svg>
+                    <button class="btn" type="button" onclick="triggerFileInput('fileInput')">Kirim file</button>
+                    <input type="file" id="fileInput" multiple onchange="handleFileSelect(this)">
                 </div>
 
-                <input type="text" id="join-id-input" placeholder="Masukkan kode room" maxlength="6">
-                <button id="btn-join" class="btn" onclick="joinRoom()">Hubungkan</button>
+                <div class="chat-box" id="chat-box" role="log"></div>
 
-                <!-- Status Log - Join Process -->
-                <div class="status-log" id="join-status-log" style="display: none;">
-                    <div class="log-line active">
-                        <span class="log-icon spin">⏳</span>
-                        <span class="log-text">Menghubungkan...</span>
-                    </div>
+                <div class="chat-input">
+                    <input type="text" id="msg-input" class="field" placeholder="Tulis pesan" aria-label="Tulis pesan" onkeypress="handleKey(event)">
+                    <button class="icon-btn send-btn" type="button" onclick="sendMsg()" aria-label="Kirim"><svg class="ico" aria-hidden="true"><use href="#i-send" /></svg></button>
                 </div>
 
-                <button class="btn secondary" onclick="stopScanner(); showStep('step-menu', 'left')">← Kembali</button>
-            </div>
-
-            <!-- Step 4: Chat Interface -->
-            <div id="step-chat" class="step">
-                <div class="connected-badge">
-                    <span class="connected-dot"></span>
-                    Terhubung
-                </div>
-
-                <!-- Unified Chat Container -->
-                <div class="chat-container">
-                    <div class="chat-box" id="chat-box"></div>
-
-                    <!-- Drag & Drop Overlay -->
-                    <div id="drag-overlay" class="drag-overlay" style="display: none;">
-                        <div class="drag-content">
-                            <span class="emoji">📂</span>
-                            Lepaskan file di sini
-                        </div>
-                    </div>
-
-                    <div class="chat-input">
-                        <input type="text" id="msg-input" placeholder="Tulis pesan..." onkeypress="handleKey(event)">
-                        <button class="btn btn-video" onclick="VideoCall.startCall(conn.peer)"
-                            title="Video Call">📹</button>
-                        <button class="btn send-btn" onclick="sendMsg()">➤</button>
-                    </div>
-                </div>
-
-                <label for="fileInput">📎 Kirim file (klik, drag & drop, atau paste)</label>
-                <input type="file" id="fileInput" multiple style="display: none;" onchange="handleFileSelect(this)">
-
-                <!-- Info Panel Toggle Button (mobile only) -->
-                <button class="info-toggle-btn" id="info-toggle-btn" onclick="toggleInfoPanel()">
-                    <span>📊 Tampilkan Informasi</span>
-                    <span class="toggle-icon">▼</span>
-                </button>
-
-                <div style="text-align: center; margin-top: 1rem;">
-                    <button class="btn secondary danger" onclick="resetApp()"
-                        style="width: auto; padding: 8px 20px; font-size: 0.85rem;">
-                        Keluar Room
-                    </button>
+                <div id="drag-overlay" class="drag-overlay" style="display: none;">
+                    <div class="drag-content">Lepaskan file</div>
                 </div>
             </div>
         </div>
+    </main>
 
-        <!-- Information Panel (outside container for side-by-side layout) -->
-        <div class="info-panel" id="info-panel">
-            <div class="info-panel-header">
-                <h3>📊 Informasi Tambahan</h3>
+    <!-- Menu: popover di layar lebar, lembar bawah di HP -->
+    <dialog id="app-menu" class="sheet" aria-label="Menu" onclick="if (event.target === this) this.close()">
+        <div class="sheet-body">
+            <button class="menu-row in-chat" type="button" onclick="closeMenu(); VideoCall.startCall(conn.peer)">Video call</button>
+            <button class="menu-row in-chat" type="button" onclick="closeMenu(); toggleInfoPanel()">Informasi</button>
+            <button class="menu-row danger in-chat" type="button" onclick="closeMenu(); resetApp()">Keluar room</button>
+            <a class="menu-row before-chat" href="how-it-works.html">Cara kerja</a>
+            <a class="menu-row before-chat" href="./native.html">Mode tanpa server</a>
+        </div>
+    </dialog>
+
+    <!-- Informasi -->
+    <dialog id="info-panel" class="sheet wide" aria-label="Informasi" onclick="if (event.target === this) this.close()">
+        <div class="sheet-body">
+            <div class="sheet-head">
+                <h2>Informasi</h2>
+                <button class="icon-btn" type="button" onclick="toggleInfoPanel()" aria-label="Tutup"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
             </div>
-
-            <!-- Status Koneksi -->
-            <div class="info-card">
-                <div class="info-card-header">
-                    <span class="card-icon">🔌</span>
-                    Status Koneksi
-                </div>
+            <div class="info-body">
                 <div class="status-item">
                     <span class="status-label">Status</span>
-                    <span class="status-value" id="info-status">
-                        <span class="status-dot connecting"></span>
-                        Menunggu...
-                    </span>
+                    <span class="status-value" id="info-status"><span class="status-dot connecting"></span> Menunggu</span>
                 </div>
                 <div class="status-item">
-                    <span class="status-label">Room ID</span>
-                    <span class="status-value">
-                        <span class="room-id-badge" id="info-room-id">-</span>
-                    </span>
+                    <span class="status-label">Room</span>
+                    <span class="status-value" id="info-room-id">-</span>
                 </div>
                 <div class="status-item">
-                    <span class="status-label">Role</span>
+                    <span class="status-label">Peran</span>
                     <span class="status-value" id="info-role">-</span>
                 </div>
-            </div>
 
-            <!-- User Terhubung
-            <div class="info-card">
-                <div class="info-card-header">
-                    <span class="card-icon">👥</span>
-                    User Terhubung
-                </div>
-                <div class="users-list" id="info-users">
-                    <div class="empty-users">Belum ada user terhubung</div>
-                </div>
-            </div> -->
+                <table class="stats">
+                    <tr>
+                        <td></td>
+                        <th scope="col">Dikirim</th>
+                        <th scope="col">Diterima</th>
+                    </tr>
+                    <tr>
+                        <th scope="row">Data</th>
+                        <td id="stat-bytes-sent">0 B</td>
+                        <td id="stat-bytes-recv">0 B</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">File</th>
+                        <td id="stat-files-sent">0</td>
+                        <td id="stat-files-recv">0</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Pesan</th>
+                        <td id="stat-msg-sent">0</td>
+                        <td id="stat-msg-recv">0</td>
+                    </tr>
+                </table>
 
-            <!-- Statistik Transfer -->
-            <div class="info-card">
-                <div class="info-card-header">
-                    <span class="card-icon">📈</span>
-                    Statistik Transfer
-                </div>
-                <div class="stats-grid">
-                    <div class="stat-item">
-                        <div class="stat-value" id="stat-bytes-sent">0 B</div>
-                        <div class="stat-label">Dikirim</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="stat-bytes-recv">0 B</div>
-                        <div class="stat-label">Diterima</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="stat-files-sent">0</div>
-                        <div class="stat-label">File Kirim</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="stat-files-recv">0</div>
-                        <div class="stat-label">File Terima</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="stat-msg-sent">0</div>
-                        <div class="stat-label">Pesan Kirim</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="stat-msg-recv">0</div>
-                        <div class="stat-label">Pesan Terima</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Log Aktivitas -->
-            <div class="info-card">
-                <div class="info-card-header">
-                    <span class="card-icon">📝</span>
-                    Log Aktivitas
-                </div>
-                <div class="activity-log" id="activity-log">
-                    <div class="empty-log">Belum ada aktivitas</div>
-                </div>
+                <div class="activity-log" id="activity-log"></div>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- Copy Toast Notification -->
-    <div id="copy-toast" class="copy-toast">Salin Berhasil! ✅</div>
+    <div id="copy-toast" class="copy-toast" role="status">Disalin</div>
 
     <!-- Video Call Overlay -->
     <div id="video-overlay" class="video-overlay">
@@ -287,28 +189,23 @@
             </div>
         </div>
         <div class="video-controls">
-            <!-- <button id="btn-quality" class="video-btn" onclick="VideoCall.toggleQuality()"
-                title="Ganti Kualitas (Eco/HD)">⚡</button> -->
-            <button id="btn-stats" class="video-btn" onclick="VideoCall.toggleStats()"
-                title="Info Statistik">ℹ️</button>
-            <button id="btn-switch-cam" class="video-btn" onclick="VideoCall.switchCamera()"
-                title="Ganti Kamera">🔄</button>
-            <button id="btn-toggle-mic" class="video-btn" onclick="VideoCall.toggleAudio()">🎤</button>
-            <button id="btn-hangup" class="video-btn hangup" onclick="VideoCall.endCall()">📞</button>
-            <button id="btn-toggle-cam" class="video-btn" onclick="VideoCall.toggleVideo()">📹</button>
+            <button id="btn-stats" class="video-btn" type="button" onclick="VideoCall.toggleStats()" aria-label="Statistik"><svg class="ico" aria-hidden="true"><use href="#i-info" /></svg></button>
+            <button id="btn-switch-cam" class="video-btn" type="button" onclick="VideoCall.switchCamera()" aria-label="Ganti kamera"><svg class="ico" aria-hidden="true"><use href="#i-switch" /></svg></button>
+            <button id="btn-toggle-mic" class="video-btn" aria-pressed="true" type="button" onclick="VideoCall.toggleAudio()" aria-label="Mikrofon"><svg class="ico" aria-hidden="true"><use href="#i-mic" /></svg></button>
+            <button id="btn-toggle-cam" class="video-btn" aria-pressed="true" type="button" onclick="VideoCall.toggleVideo()" aria-label="Kamera"><svg class="ico" aria-hidden="true"><use href="#i-cam" /></svg></button>
+            <button id="btn-hangup" class="video-btn hangup" type="button" onclick="VideoCall.endCall()" aria-label="Akhiri"><svg class="ico" aria-hidden="true"><use href="#i-hangup" /></svg></button>
         </div>
     </div>
 
-    <!-- Incoming Call Modal (Hidden by default) -->
-    <div id="incoming-call-modal" class="incoming-call-modal">
-        <div class="call-pulse"></div>
+    <!-- Incoming Call -->
+    <div id="incoming-call-modal" class="incoming-call-modal" role="alertdialog" aria-label="Panggilan masuk">
         <div class="caller-info">
-            <div>📞 Panggilan Masuk...</div>
-            <div style="font-size: 0.8em; opacity: 0.8;" id="incoming-caller-id">dr. Peer</div>
+            <b>Panggilan masuk</b>
+            <span id="incoming-caller-id"></span>
         </div>
         <div class="call-actions">
-            <button class="btn-reject" onclick="rejectCall()">✖</button>
-            <button class="btn-accept" onclick="acceptCall()">✔</button>
+            <button class="btn secondary" type="button" onclick="rejectCall()">Tolak</button>
+            <button class="btn" type="button" onclick="acceptCall()">Terima</button>
         </div>
     </div>
 
